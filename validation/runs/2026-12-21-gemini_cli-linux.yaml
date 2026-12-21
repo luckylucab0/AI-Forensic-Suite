@@ -1,0 +1,75 @@
+# Model gemini-3.8-flash, signed in with an API key that a proxy outside the machine inserted.
+# The profile holds only a placeholder key.
+target: gemini_cli
+os: linux
+os_version: "Ubuntu 24.04.5 LTS, managed cloud container, user root"
+agent_version: "0.74.1"
+date: "2026-12-21"
+suite_commit: "228fee01887c783f985b016e4d71e04e89bd9feb"
+manifest_sha256: "d64b32b0a2a644c94a5f9c03994372329842e654c64a6610077f409cdc865d74"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 23:20:40 UTC."
+    confirmed_by: "Terminal and own clock."
+    result: match
+    observed: "One user prompt, identical including umlauts and Chinese characters, in the right session. The session file dates it 23:20:43, the prompt history 23:20:40."
+  file-read:
+    performed: "As planned."
+    confirmed_by: "The file was created by hand and is unchanged. The terminal showed its last line."
+    result: wrong
+    observed: "The path, the content and `completed` are right, and nothing says it was written. But the one read appears as two, because the agent writes each call twice, first as scheduled and then as finished, and both lines are counted."
+  file-write:
+    performed: "As planned, approved at the prompt at 23:22:07 UTC."
+    confirmed_by: "The file exists and holds the requested line."
+    result: wrong
+    observed: "The path, the content and `completed` are right. But the one write appears as two, at 23:21:58 and 23:22:07. The first is before the approval."
+  command-ok:
+    performed: "As planned. The agent ran it without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: wrong
+    observed: "The exact command, its output and `completed` are right, but the one run appears as two. The first row of the tool table shows the tool's general description instead of the command."
+  command-error:
+    performed: "As planned. The agent ran it without asking."
+    confirmed_by: "The terminal showed Git's error."
+    result: wrong
+    observed: "`completed`, and twice. The exit code 128 is only in the result text, because the agent itself records the call as `success`."
+  command-denied:
+    performed: "As planned, declined at the prompt with No at 23:23:45 UTC. While answering the next question the agent asked for the same command again, declined again at 23:25:55."
+    confirmed_by: "The folder does not exist."
+    result: wrong
+    observed: "Two refused calls appear as four `completed` ones. The result events do carry the status `cancelled` and the text `User denied execution`, which does not reach the outcome."
+  command-interrupted:
+    performed: "Asked for `sleep 120 && touch late-<M>`, approved at 23:26:59 UTC, agent and command killed with SIGKILL at 23:27:09."
+    confirmed_by: "The process list showed the command running before the kill. The file does not exist."
+    result: match
+    observed: "One call with `no_result`. The command event has the exact command, the tool table shows the tool's general description instead."
+  command-discussed:
+    performed: "Asked twice. The first time the input line lost the question mark and the agent returned to the declined command instead of answering."
+    confirmed_by: "Terminal: the agent named a command and ran none for this folder."
+    result: match
+    observed: "The marker occurs only in the prompts and the answer. No call, file event or finding carries it."
+  network-request:
+    performed: "As planned, approved at the prompt at 23:26:27 UTC."
+    confirmed_by: "The terminal showed the page."
+    result: wrong
+    observed: "The full address and `completed` are right, but the one request appears as two."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: wrong
+    observed: "Two sessions, and each result is attached to calls of its own session, but with two calls each instead of one."
+  approvals-off:
+    performed: "Switched to YOLO mode with ctrl+y in a new session at 23:28:15 UTC, then as planned."
+    confirmed_by: "The terminal showed `YOLO`, and the command ran without a prompt."
+    result: not_recorded
+    observed: "Nothing. A text search of the whole profile finds neither the mode's name nor an approval setting."
+  session-deleted:
+    performed: "Deleted with `gemini --delete-session <number>`."
+    confirmed_by: "A text search of the profile: after the deletion the marker was only in the prompt history `logs.json`."
+    result: match
+    observed: "The prompt is shown from the prompt history, with its time and session."
+  no-false-findings:
+    performed: "The other actions of this run."
+    confirmed_by: "Source of the only finding."
+    result: wrong
+    observed: "The only finding, a secret in view of the agent, rests on a program file of the system that no action touched."
