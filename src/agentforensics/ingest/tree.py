@@ -96,12 +96,15 @@ class CollectedTree:
         self.root = root
         self.matcher = matcher
         self.source_kind = source_kind
-        # Derived from the root path so that re-ingesting the same tree lands on the same
-        # bundle row and therefore the same event ids. A random identifier would make
-        # re-ingest duplicate a case, which is the property the event model exists to have.
-        self._uuid = bundle_uuid or (
+        # Derived from the root path and, once the tree has been read, from what it holds
+        # (see bundle()). The same tree with the same content lands on the same bundle row
+        # and therefore the same event ids; a tree whose files changed since the last
+        # import is a new evidence state with its own row, and the old one stays as it was.
+        self._explicit_uuid = bundle_uuid
+        self.lineage = (
             "tree-" + hashlib.sha256(str(root.resolve()).encode("utf-8")).hexdigest()[:24]
         )
+        self._entries: list[SourceEntry] | None = None
         self._gaps: list[Gap] = []
         self._profile_rooted = _is_profile_root(root)
 
@@ -111,7 +114,7 @@ class CollectedTree:
 
     def bundle(self) -> BundleRecord:
         return BundleRecord(
-            bundle_uuid=self._uuid,
+            bundle_uuid=self._explicit_uuid or f"{self.lineage}-{self.fingerprint()}",
             source_kind=self.source_kind,
             source_path=str(self.root),
         )
@@ -144,7 +147,27 @@ class CollectedTree:
             return "~/" + "/".join(decoded)
         return drive + "/" + "/".join(decoded)
 
+    def fingerprint(self) -> str:
+        """A digest of every path the tree holds and the hash of its content.
+
+        Unreadable files count with their problem, so a file that became readable is a
+        change in the evidence state as well.
+        """
+        digest = hashlib.sha256()
+        for entry in self.entries():
+            digest.update(
+                f"{entry.original_path}\x00{entry.sha256 or ''}\x00{entry.reason or ''}\x00".encode()
+            )
+        return digest.hexdigest()[:16]
+
     def entries(self) -> Iterator[SourceEntry]:
+        # Read once and kept: the fingerprint needs every hash before the bundle row is
+        # written, and walking twice could see two different trees.
+        if self._entries is None:
+            self._entries = list(self._read_entries())
+        return iter(self._entries)
+
+    def _read_entries(self) -> Iterator[SourceEntry]:
         for local in sorted(_walk(self.root, self._gaps)):
             original = self.original_path(local)
             sha256, size, problem = _hash_and_size(local)

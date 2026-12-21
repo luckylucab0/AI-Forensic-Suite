@@ -266,6 +266,11 @@ def test_a_tree_ingest_records_that_it_had_no_manifest(
     assert "profile_root" in kinds
 
 
+# The hand-made bundles in this file carry placeholder hashes and no custody chain: they test
+# what a manifest says, not whether it holds. They are imported with allow_unverified, and
+# the integrity check itself is tested in test_review_regressions.py.
+
+
 def test_a_native_bundle_is_preferred_over_a_tree_reading(
     tmp_path: Path, catalogue: Catalogue
 ) -> None:
@@ -306,7 +311,7 @@ def test_a_native_bundle_is_preferred_over_a_tree_reading(
     )
     assert detect(bundle) == "native"
     with Case.open(tmp_path / "case.sqlite") as case:
-        report = ingest(case, bundle, catalogue)
+        report = ingest(case, bundle, catalogue, allow_unverified=True)
         row = case.query("SELECT sha256, status FROM artifacts")[0]
         bundle_row = case.query("SELECT manifest_sha256 FROM bundles")[0]
     assert report.attributed_by_collector == 1
@@ -350,7 +355,7 @@ def test_an_artifact_row_exists_even_when_nothing_was_collected(
         encoding="utf-8",
     )
     with Case.open(tmp_path / "case.sqlite") as case:
-        ingest(case, bundle, catalogue)
+        ingest(case, bundle, catalogue, allow_unverified=True)
         row = case.query("SELECT collected, reason, parse_status FROM artifacts")[0]
     assert row["collected"] == 0
     assert "credential" in row["reason"]
@@ -378,7 +383,10 @@ def test_a_filesystem_event_exists_for_every_collected_file(
 
 
 def test_re_ingesting_a_tree_does_not_double_the_case(tmp_path: Path, catalogue: Catalogue) -> None:
-    """Which is why a tree's bundle id is derived from its path, not generated."""
+    """Which is why a tree's bundle id is derived from its path and content, not generated.
+
+    A tree whose content changed is a new evidence state: see test_review_regressions.py.
+    """
     profile = tmp_path / "alice"
     profile.mkdir()
     write_tree(profile)
@@ -436,7 +444,7 @@ def test_the_recorded_working_copies_reach_the_parsers(
     )
 
     with Case.open(tmp_path / "case.sqlite") as case:
-        ingest(case, bundle, catalogue)
+        ingest(case, bundle, catalogue, allow_unverified=True)
         scopes = [
             row["scope"] for row in case.query("SELECT scope FROM facet_instructions ORDER BY path")
         ]
@@ -498,7 +506,7 @@ def test_a_file_attributed_to_an_entry_with_no_parser_is_still_read(
         "home/alice/.gemini/tmp/7f3a9c2e1b8d4f60/chats/session-1.jsonl",
     )
     with Case.open(tmp_path / "case.sqlite") as case:
-        report = ingest(case, bundle, catalogue)
+        report = ingest(case, bundle, catalogue, allow_unverified=True)
         parsed = case.query("SELECT artifact_id, kind FROM events WHERE kind != 'artifact.fs'")
         gap_kinds = [row["kind"] for row in case.query("SELECT kind FROM collection_gaps")]
         artifact = case.query("SELECT artifact_id FROM artifacts")[0]
@@ -546,7 +554,7 @@ def test_an_attribution_that_has_a_parser_is_never_second_guessed(
         "home/alice/.claude/CLAUDE.md",
     )
     with Case.open(tmp_path / "case.sqlite") as case:
-        report = ingest(case, bundle, catalogue)
+        report = ingest(case, bundle, catalogue, allow_unverified=True)
         parsed = case.query("SELECT DISTINCT artifact_id FROM events WHERE kind != 'artifact.fs'")
 
     assert not report.reattributed
@@ -754,7 +762,7 @@ def test_what_the_collector_could_not_read_reaches_the_case(
         ],
     )
     with Case.open(tmp_path / "case.sqlite") as case:
-        ingest(case, bundle, catalogue)
+        ingest(case, bundle, catalogue, allow_unverified=True)
         gaps = case.query("SELECT kind, detail, reason FROM collection_gaps")
     kinds = {row["kind"] for row in gaps}
     assert "unreadable" in kinds, kinds
