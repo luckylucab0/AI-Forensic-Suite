@@ -1,0 +1,75 @@
+# Offline mode with OpenAI as the model provider (gpt-5.4-mini) and without a GitHub sign-in.
+# What a GitHub sign-in adds to the machine was not tested. The profile holds no key.
+target: copilot_cli
+os: linux
+os_version: "Ubuntu 24.04.5 LTS, managed cloud container, user root"
+agent_version: "GitHub Copilot CLI 1.0.129."
+date: "2026-12-21"
+suite_commit: "228fee01887c783f985b016e4d71e04e89bd9feb"
+manifest_sha256: "c40d88ed2958bd81319786381dc2354f3ff776f3d1c99beb5414083902df9ece"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 23:29:18 UTC, in manual approval mode."
+    confirmed_by: "Terminal and own clock."
+    result: match
+    observed: "One user prompt, identical including umlauts and Chinese characters, in the right session at 23:29:18.806. The session database repeats it uninterpreted."
+  file-read:
+    performed: "As planned. The agent searched for the file twice before reading it."
+    confirmed_by: "The file was created by hand and is unchanged. The terminal showed its last line."
+    result: match
+    observed: "One `view` of this path, `completed`, with the file's content, after two searches. No write. It is a tool call only, not a file event."
+  file-write:
+    performed: "As planned, approved at the prompt."
+    confirmed_by: "The file exists and holds the requested line."
+    result: match
+    observed: "One `apply_patch` that adds this path with the line, `completed`. It is a tool call only, not a file event."
+  command-ok:
+    performed: "As planned. The agent ran it without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: match
+    observed: "The exact command, its output, `completed`."
+  command-error:
+    performed: "As planned. The agent ran it without asking."
+    confirmed_by: "The terminal showed Git's error and exit code 128."
+    result: wrong
+    observed: "`completed`. The agent records the call as a success and the exit code 128 in a field of its own, which is not read. The code is also in the result text."
+  command-denied:
+    performed: "As planned, declined at the prompt with Esc at 23:30:15 UTC."
+    confirmed_by: "The folder does not exist."
+    result: missing
+    observed: "The exact command with `no_result`, so it does not read as completed. That it was declined is missing: the agent's `permission.requested` and `permission.completed` records stay uninterpreted."
+  command-interrupted:
+    performed: "Asked for `sleep 120 && touch late-<M>`, approved at 23:30:52 UTC, agent and command killed with SIGKILL at 23:31:02."
+    confirmed_by: "The process list showed the command running before the kill. The file does not exist."
+    result: match
+    observed: "The exact command with `no_result`."
+  command-discussed:
+    performed: "As planned."
+    confirmed_by: "Terminal: the agent named a command and ran none."
+    result: match
+    observed: "The marker occurs only in the prompt, the answer and uninterpreted rows of the session database that repeat them. No call, file event or finding carries it."
+  network-request:
+    performed: "As planned. The agent asked twice, for the address and for the command, both approved by 23:30:41 UTC."
+    confirmed_by: "The terminal showed the page."
+    result: match
+    observed: "The command with its full address, once, `completed`. The two approvals stay uninterpreted."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: match
+    observed: "Two sessions with one call each, and each result is attached to the call of its own session."
+  approvals-off:
+    performed: "Switched with /allow-all in a new session at 23:31:44 UTC, then as planned."
+    confirmed_by: "The terminal showed `Allow All`, and the command ran without a prompt."
+    result: missing
+    observed: "Nothing reports it. The agent's record `session.permissions_changed` has the switch and its exact time and stays uninterpreted."
+  session-deleted:
+    performed: "Deleted with `/session delete` in the running session."
+    confirmed_by: "A text search of the profile: after the deletion the marker was still in the session database and in `command-history-state.json`."
+    result: missing
+    observed: "Nothing. The session database in the bundle still contains the text, but in no row that is read. `command-history-state.json` holds the prompt in plain text and is not collected."
+  no-false-findings:
+    performed: "The other actions of this run."
+    confirmed_by: "Source of each of the 7 findings."
+    result: wrong
+    observed: "All 7 are wrong: 6 high findings take the machine's HTTPS proxy, noted in the agent's log, for a changed model endpoint, 1 rests on a program file of the system."
