@@ -1312,6 +1312,7 @@ def _tools_rows(case: Case) -> tuple[tuple[str, ...], list[dict[str, Any]]]:
         "agent",
         "tool",
         "summary",
+        "outcome",
         "is_error",
         "exit_code",
         "session_id",
@@ -1335,6 +1336,7 @@ def _tools_rows(case: Case) -> tuple[tuple[str, ...], list[dict[str, Any]]]:
                     "agent": row["agent"],
                     "tool": row["tool"],
                     "summary": row["summary"],
+                    "outcome": row["outcome"],
                     # Left empty where no result was recorded, which is not the same claim
                     # as "false". A call the store never wrote a result for is a gap.
                     "is_error": result.get("is_error") if result else None,

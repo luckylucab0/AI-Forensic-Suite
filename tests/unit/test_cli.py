@@ -17,6 +17,7 @@ from agentforensics.cli import (
     EXIT_ERROR,
     EXIT_NOTHING_FOUND,
     EXIT_OK,
+    _csv_rows,
     build_parser,
     main,
 )
@@ -279,6 +280,11 @@ def test_an_export_writes_every_view_and_the_events(
     # The numbers that qualify the case travel with the files, because the files are read
     # away from the case.
     assert "record(s) nothing could read" in capsys.readouterr().err
+
+
+def test_an_export_survives_a_cell_larger_than_the_csv_default() -> None:
+    """A tool result past 128 KiB is ordinary, and it stopped the whole export."""
+    assert _csv_rows('a,b\r\n1,"' + "x" * 200_000 + '\n"\r\n') == 1
 
 
 def test_an_exported_file_is_the_bytes_the_api_serves(tmp_path: Path) -> None:
