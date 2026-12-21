@@ -23,6 +23,7 @@ from typing import TextIO
 
 from agentforensics.catalog import Catalogue
 from agentforensics.ingest import events_for, open_source
+from agentforensics.ingest.ingest import check_integrity
 from agentforensics.ingest.match import Matcher
 from agentforensics.model import Event
 from agentforensics.unified.format import PRODUCER, write
@@ -60,11 +61,20 @@ class NormalizeReport:
     # Paths no catalogue entry claims. Each one is a lead: an agent nobody has catalogued,
     # or a gap in the catalogue. Kept in full rather than counted.
     unclaimed_paths: list[str] = field(default_factory=list)
+    # verified, failed (read anyway, on request) or none (no manifest to check against).
+    integrity: str = "none"
+    integrity_failure: str | None = None
 
     def summary(self) -> str:
         lines = [
             f"{self.source_kind} source {self.source_path}",
             f"  collection {self.bundle_uuid}",
+            f"  integrity: {self.integrity}"
+            + (
+                f" ({self.integrity_failure}), nothing in this log is verified"
+                if self.integrity_failure
+                else ""
+            ),
             f"  {self.files} file(s): {self.files_parsed} parsed, "
             f"{self.files_unsupported} with no parser, {self.files_failed} that failed",
             f"  {self.events} record(s) written",
@@ -106,6 +116,7 @@ def normalize(
     catalogue: Catalogue,
     *,
     kind: str | None = None,
+    allow_unverified: bool = False,
 ) -> tuple[list[Event], NormalizeReport]:
     """Read a source and return its events in log order, plus what reading it cost.
 
@@ -115,6 +126,7 @@ def normalize(
     """
     matcher = Matcher(catalogue)
     source = open_source(path, catalogue, kind, matcher)
+    integrity, failure = check_integrity(source, path, allow_unverified)
     record = source.bundle()
     # Same source of truth as the case path, so a log and a case built from one collection
     # agree about the scope of an instruction file rather than disagreeing quietly.
@@ -123,6 +135,8 @@ def normalize(
         bundle_uuid=record.bundle_uuid,
         source_kind=record.source_kind,
         source_path=record.source_path,
+        integrity=integrity,
+        integrity_failure=failure,
     )
     events: list[Event] = []
 
@@ -173,9 +187,10 @@ def write_log(
     *,
     kind: str | None = None,
     producer: str | None = PRODUCER,
+    allow_unverified: bool = False,
 ) -> NormalizeReport:
     """Normalize a source straight into a handle."""
-    events, report = normalize(path, catalogue, kind=kind)
+    events, report = normalize(path, catalogue, kind=kind, allow_unverified=allow_unverified)
     write(events, handle, producer=producer)
     return report
 

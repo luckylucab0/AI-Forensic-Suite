@@ -253,7 +253,9 @@ back with `afx scan`. The timeline takes `agent`, `kind`, `since`, `until`, `ses
 `no_fs`, the same filters `afx timeline` takes. The tool page takes `agent`, `tool`,
 `session`, `since`, `until`, `failed` and `q`, and its per-tool counts are taken with the
 tool filter left out, so a chip says how many rows it would show rather than how many are
-already on screen.
+already on screen. Each row carries `result` and `outcome`, the pairing described in
+[ARCHITECTURE.md](ARCHITECTURE.md): a result is only taken from the call's own bundle and
+session, and `failed` counts a call whose single result there is an error.
 
 An export is the whole view and never the page on screen: `timeline`, `findings`,
 `instructions`, `conversations`, `artifacts` and `tools`. The timeline export is written by

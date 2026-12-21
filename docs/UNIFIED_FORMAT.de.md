@@ -165,7 +165,9 @@ afx normalize <quelle> --out agents.jsonl
 ist Absicht: zwei Codepfade, die beide behaupten, das Log eines Agenten zu normalisieren,
 wären irgendwann bei einem uneinig, und es gäbe keine Möglichkeit festzustellen, welcher
 recht hat. Ein Test prüft, dass das Log und ein aus derselben Quelle gebauter Fall genau
-dieselben Ereignisse enthalten.
+dieselben Ereignisse enthalten. Ein natives Bundle prüft es ebenso gegen sein Manifest: Eines,
+das die Prüfung nicht besteht, wird ohne `--allow-unverified` abgelehnt, und mit dem Schalter
+sagt die Zusammenfassung, dass das Log nicht verifiziert ist.
 
 Die Zusammenfassung geht immer nach stderr, damit ein nach stdout geschriebenes Log ein
 sauberer Strom bleibt und die Zahlen, die es einschränken, den Bediener trotzdem erreichen.

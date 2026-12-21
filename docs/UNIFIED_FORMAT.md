@@ -159,7 +159,9 @@ afx normalize <source> --out agents.jsonl
 `afx ingest`. That is deliberate: two code paths that both claim to normalize an agent's log
 would eventually disagree about one, and there would be no way to tell which was right. A
 test asserts that the log and a case built from the same source hold exactly the same
-events.
+events. It also checks a native bundle against its manifest the same way: one that fails is
+refused unless `--allow-unverified` is given, and then the summary says the log is not
+verified.
 
 The summary goes to stderr, always, so a log written to stdout stays a clean stream while
 the numbers that qualify it still reach the operator. Those numbers are the point:

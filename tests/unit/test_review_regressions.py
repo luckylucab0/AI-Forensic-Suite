@@ -312,3 +312,23 @@ def test_a_bundle_whose_manifest_changed_under_the_same_uuid_is_refused(
         ingest(case, first, catalogue)
         with pytest.raises(BundleError, match="manifest"):
             ingest(case, second, catalogue)
+
+
+def test_normalize_refuses_a_tampered_bundle_too(tmp_path: Path, catalogue) -> None:  # type: ignore[no-untyped-def]
+    """The log path reads the same bundles as the case path, so it checks them the same."""
+    from agentforensics.unified import normalize
+
+    bundle = _native_bundle(tmp_path / "bundle")
+    (bundle / "files" / "a.jsonl").write_bytes(b'{"type":"edited"}\n')
+    with pytest.raises(BundleError, match="integrity"):
+        normalize(bundle, catalogue)
+    _, report = normalize(bundle, catalogue, allow_unverified=True)
+    assert report.integrity == "failed"
+    assert "nothing in this log is verified" in report.summary()
+
+
+def test_normalize_records_an_intact_bundle_as_verified(tmp_path: Path, catalogue) -> None:  # type: ignore[no-untyped-def]
+    from agentforensics.unified import normalize
+
+    _, report = normalize(_native_bundle(tmp_path / "bundle"), catalogue)
+    assert report.integrity == "verified"

@@ -356,6 +356,24 @@ erneute Einlesen idempotent. Dieselben Beweismittel ergeben dieselben Kennungen,
 zweimal einzulesen verdoppelt also keinen Fall, und ein Fund von letzter Woche zeigt
 weiterhin auf dasselbe Ereignis.
 
+Idempotent gilt nur für dieselben Beweismittel. Ein natives Bundle wird vor dem Lesen gegen
+sein Manifest geprüft, und eines, das die Prüfung nicht besteht, wird abgelehnt;
+`--allow-unverified` liest es trotzdem, und der Fall hält `integrity = failed` und eine
+Lücke `integrity_check_failed` fest. Eine Collection-ID, die mit einem anderen Manifest
+schon im Fall steht, wird abgelehnt. Ein gesammelter Baum hat kein Manifest
+(`integrity = none`), deshalb entsteht seine Bundle-ID aus seinem Pfad und einem
+Fingerabdruck seines Inhalts: Ein Baum, der sich zwischen zwei Importen verändert hat, wird
+eine zweite Bundle-Zeile, deren `supersedes` die erste nennt, und der erste Stand bleibt,
+wie er war.
+
+Ein Tool-Aufruf und sein Ergebnis werden über die eigene Aufruf-ID des Agenten innerhalb
+eines Bundles und einer Sitzung zugeordnet (einer Datei, wenn der Datensatz keine Sitzung
+nennt), nie über den ganzen Fall. Daraus erhält jeder Aufruf, und jeder Fund über einen
+Aufruf oder seine Wirkung, ein `outcome`: `completed`, `error` (auch eine Ablehnung),
+`no_result` (versucht, Ausführung nicht belegt) oder `ambiguous` (mehr als ein Ergebnis im
+Rahmen). Ein Transkript hält fest, was der Agent verlangt hat; erst ein Ergebnis sagt, was
+daraus wurde.
+
 Die Ereignisarten sind absichtlich agentenneutral: `session.start`, `session.end`,
 `user.prompt`, `assistant.text`, `assistant.thinking`, `tool.call`, `tool.result`,
 `file.read`, `file.write`, `file.snapshot`, `command.exec`, `network.request`, `mcp.call`,
