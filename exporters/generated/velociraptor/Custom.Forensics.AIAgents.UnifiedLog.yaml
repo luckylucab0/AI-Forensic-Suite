@@ -1,6 +1,6 @@
 # Generated from the artifact catalogue. Do not edit by hand:
 # run `afx export-collection` and commit the result.
-# Catalogue digest: 92f793851e33
+# Catalogue digest: f73d33e7e711
 #
 # An empty result from this rule means the paths it searched held nothing. It does
 # not mean the host is clean. Unverified catalogue entries, relocated data trees and
@@ -267,6 +267,7 @@ sources:
       continue,continue.input_history,file_only,C:/Users/*/.continue/input_history.json
       continue,continue.sessions,file_only,C:/Users/*/.continue/sessions/*.json
       continue,continue.sessions,file_only,C:/Users/*/.continue/sessions/sessions.json
+      copilot,copilot.command_history,file_only,C:/Users/*/.copilot/command-history-state.json
       copilot,copilot.command_history,file_only,C:/Users/*/.copilot/command-history-state/**
       copilot,copilot.session_event_log,copilot_events,C:/Users/*/.copilot/session-state/*/events.jsonl
       copilot,copilot.session_event_log,copilot_events,C:/Users/*/.copilot/session-state/*/workspace.yaml
@@ -745,7 +746,7 @@ sources:
                                 CopilotSession(Path=OSPath.String) AS SessionFromPath
       FROM CopilotLines
 
-    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type =~ '^tool\\.(confirmation|permission)', then='permission.decision', else=NULL)))))))))
+    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type = 'session.permissions_changed', then='permission.change', else=if(condition=Rec_.type =~ '^(tool\\.(confirmation|permission)|permission\\.(requested|completed)$)', then='permission.decision', else=NULL))))))))))
 
     LET CopilotActor(Rec_) = if(condition=Rec_.type = 'user.message', then='user', else=if(condition=Rec_.type =~ '^assistant\\.', then='assistant', else=if(condition=Rec_.type =~ '^tool\\.', then='tool', else='system')))
 
@@ -755,7 +756,7 @@ sources:
         CopilotActor(Rec_=Rec) AS actor, 'copilot-cli' AS client, Me[0].Hostname AS host,
         ProfileUser AS user, SessionFromPath AS session_id,
         Meta.Cwd AS project_path, NULL AS git_branch,
-        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
+        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false OR Rec.data.shellExecution.exitCode > 0, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
         NULL AS parse_problem,
         Provenance(Path=OSPath.String, Hash=FileHash, ArtifactId_=ArtifactId,
                    Line_=LineNumber) AS provenance,
@@ -1106,7 +1107,9 @@ sources:
       continue,continue.sessions,file_only,/Users/*/.continue/sessions/sessions.json
       continue,continue.sessions,file_only,/var/root/.continue/sessions/*.json
       continue,continue.sessions,file_only,/var/root/.continue/sessions/sessions.json
+      copilot,copilot.command_history,file_only,/Users/*/.copilot/command-history-state.json
       copilot,copilot.command_history,file_only,/Users/*/.copilot/command-history-state/**
+      copilot,copilot.command_history,file_only,/var/root/.copilot/command-history-state.json
       copilot,copilot.command_history,file_only,/var/root/.copilot/command-history-state/**
       copilot,copilot.session_event_log,copilot_events,/Users/*/.copilot/session-state/*/events.jsonl
       copilot,copilot.session_event_log,copilot_events,/Users/*/.copilot/session-state/*/workspace.yaml
@@ -1829,7 +1832,7 @@ sources:
                                 CopilotSession(Path=OSPath.String) AS SessionFromPath
       FROM CopilotLines
 
-    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type =~ '^tool\\.(confirmation|permission)', then='permission.decision', else=NULL)))))))))
+    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type = 'session.permissions_changed', then='permission.change', else=if(condition=Rec_.type =~ '^(tool\\.(confirmation|permission)|permission\\.(requested|completed)$)', then='permission.decision', else=NULL))))))))))
 
     LET CopilotActor(Rec_) = if(condition=Rec_.type = 'user.message', then='user', else=if(condition=Rec_.type =~ '^assistant\\.', then='assistant', else=if(condition=Rec_.type =~ '^tool\\.', then='tool', else='system')))
 
@@ -1839,7 +1842,7 @@ sources:
         CopilotActor(Rec_=Rec) AS actor, 'copilot-cli' AS client, Me[0].Hostname AS host,
         ProfileUser AS user, SessionFromPath AS session_id,
         Meta.Cwd AS project_path, NULL AS git_branch,
-        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
+        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false OR Rec.data.shellExecution.exitCode > 0, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
         NULL AS parse_problem,
         Provenance(Path=OSPath.String, Hash=FileHash, ArtifactId_=ArtifactId,
                    Line_=LineNumber) AS provenance,
@@ -2154,7 +2157,9 @@ sources:
       continue,continue.sessions,file_only,/home/*/.continue/sessions/sessions.json
       continue,continue.sessions,file_only,/root/.continue/sessions/*.json
       continue,continue.sessions,file_only,/root/.continue/sessions/sessions.json
+      copilot,copilot.command_history,file_only,/home/*/.copilot/command-history-state.json
       copilot,copilot.command_history,file_only,/home/*/.copilot/command-history-state/**
+      copilot,copilot.command_history,file_only,/root/.copilot/command-history-state.json
       copilot,copilot.command_history,file_only,/root/.copilot/command-history-state/**
       copilot,copilot.session_event_log,copilot_events,/home/*/.copilot/session-state/*/events.jsonl
       copilot,copilot.session_event_log,copilot_events,/home/*/.copilot/session-state/*/workspace.yaml
@@ -2879,7 +2884,7 @@ sources:
                                 CopilotSession(Path=OSPath.String) AS SessionFromPath
       FROM CopilotLines
 
-    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type =~ '^tool\\.(confirmation|permission)', then='permission.decision', else=NULL)))))))))
+    LET CopilotKind(Rec_) = if(condition=Rec_.type = 'session.start', then='session.start', else=if(condition=Rec_.type = 'user.message', then='user.prompt', else=if(condition=Rec_.type = 'assistant.message', then='assistant.text', else=if(condition=Rec_.type = 'tool.execution_start' AND Rec_.data.mcpServerName, then='mcp.call', else=if(condition=Rec_.type = 'tool.execution_start', then='tool.call', else=if(condition=Rec_.type = 'tool.execution_complete', then='tool.result', else=if(condition=Rec_.type =~ '^session\\.(model_change|config)', then='config.snapshot', else=if(condition=Rec_.type =~ '^subagent\\.', then='session.start', else=if(condition=Rec_.type = 'session.permissions_changed', then='permission.change', else=if(condition=Rec_.type =~ '^(tool\\.(confirmation|permission)|permission\\.(requested|completed)$)', then='permission.decision', else=NULL))))))))))
 
     LET CopilotActor(Rec_) = if(condition=Rec_.type = 'user.message', then='user', else=if(condition=Rec_.type =~ '^assistant\\.', then='assistant', else=if(condition=Rec_.type =~ '^tool\\.', then='tool', else='system')))
 
@@ -2889,7 +2894,7 @@ sources:
         CopilotActor(Rec_=Rec) AS actor, 'copilot-cli' AS client, Me[0].Hostname AS host,
         ProfileUser AS user, SessionFromPath AS session_id,
         Meta.Cwd AS project_path, NULL AS git_branch,
-        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
+        dict(text=TextOf(Content=Rec.data.content) || Rec.data.message, tool=Rec.data.toolName, tool_use_id=Rec.data.toolCallId, input=Rec.data.arguments, output=Rec.data.result, is_error=Rec.data.success = false OR Rec.data.shellExecution.exitCode > 0, mcp=if(condition=Rec.data.mcpServerName, then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), commands=if(condition=Rec.data.arguments.command, then=array(a=dict(command=CommandOf(Value=Rec.data.arguments.command))), else=[]), models=if(condition=Rec.data.newModel, then=array(a=dict(model=Rec.data.newModel)), else=[]), permissions=if(condition=Rec.data.decision, then=array(a=dict(decision=Rec.data.decision, subject=Rec.data.toolName)), else=[]), subagent=Rec.data.agentName, version=Meta.Version, event_type=Rec.type) AS payload,
         NULL AS parse_problem,
         Provenance(Path=OSPath.String, Hash=FileHash, ArtifactId_=ArtifactId,
                    Line_=LineNumber) AS provenance,

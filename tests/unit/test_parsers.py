@@ -2023,3 +2023,221 @@ def test_the_documented_coverage_is_the_one_the_code_has() -> None:
             f"{name} says {found.group(0)!r} and the code has "
             f"{counted[0]} modules reading {counted[1]} of {counted[2]} artifacts"
         )
+
+
+# ------------------------------------- what the first real runs of three agents showed
+
+
+def codex_item(kind: str, payload: dict) -> dict:
+    return {"timestamp": "2026-09-08T10:00:00.000Z", "type": kind, "payload": payload}
+
+
+def codex_call(call_id: str) -> dict:
+    return codex_item(
+        "response_item",
+        {"type": "custom_tool_call", "call_id": call_id, "name": "exec", "input": "run()"},
+    )
+
+
+def codex_ran(status: str, exit_code: int | None) -> dict:
+    item = {
+        "type": "CommandExecution",
+        "id": "exec-1",
+        "command": ["/bin/bash", "-lc", "git show nope"],
+        "status": status,
+        "exit_code": exit_code,
+    }
+    return codex_item("event_msg", {"type": "item_completed", "item": item})
+
+
+def codex_output(call_id: str) -> dict:
+    return codex_item(
+        "response_item",
+        {"type": "custom_tool_call_output", "call_id": call_id, "output": "Script completed"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "exit_code", "is_error"),
+    [("completed", 0, False), ("failed", 128, True), ("declined", None, True)],
+)
+def test_codex_a_result_says_how_the_command_inside_the_script_ended(
+    tmp_path: Path, status: str, exit_code: int | None, is_error: bool
+) -> None:
+    """The call's own output says "Script completed" for a command that failed."""
+    events = parse_codex(
+        codex(tmp_path, [codex_call("c1"), codex_ran(status, exit_code), codex_output("c1")])
+    )
+    result = next(e for e in events if e.kind == "tool.result")
+    assert result.payload["is_error"] is is_error
+    assert (result.payload["status"], result.payload["exit_code"]) == (status, exit_code)
+    assert len(events) == 3
+
+
+def test_codex_a_command_is_not_given_to_one_of_two_open_calls(tmp_path: Path) -> None:
+    events = parse_codex(
+        codex(
+            tmp_path,
+            [
+                codex_call("c1"),
+                codex_call("c2"),
+                codex_ran("failed", 1),
+                codex_output("c1"),
+                codex_output("c2"),
+            ],
+        )
+    )
+    results = [e for e in events if e.kind == "tool.result"]
+    assert [r.payload["executions"] for r in results] == [None, None]
+    assert not any(r.payload["is_error"] for r in results)
+
+
+def test_codex_an_interrupted_call_does_not_hide_the_next_turns_outcome(tmp_path: Path) -> None:
+    events = parse_codex(
+        codex(
+            tmp_path,
+            [
+                codex_call("c1"),
+                codex_item("turn_context", {"cwd": "/srv/app"}),
+                codex_call("c2"),
+                codex_ran("failed", 1),
+                codex_output("c2"),
+            ],
+        )
+    )
+    assert next(e for e in events if e.kind == "tool.result").payload["exit_code"] == 1
+
+
+def test_copilot_a_command_that_failed_is_an_error(tmp_path: Path) -> None:
+    """`success` is true for a tool that ran a command which then failed."""
+    data = {"toolCallId": "c1", "success": True, "shellExecution": {"exitCode": 128}}
+    events = parse_copilot(copilot(tmp_path, [{"type": "tool.execution_complete", "data": data}]))
+    assert events[0].payload["is_error"] is True
+    assert events[0].payload["exit_code"] == 128
+
+
+def test_copilot_reads_answers_and_the_end_of_asking(tmp_path: Path) -> None:
+    events = parse_copilot(
+        copilot(
+            tmp_path,
+            [
+                {
+                    "type": "permission.requested",
+                    "data": {
+                        "requestId": "r1",
+                        "permissionRequest": {
+                            "kind": "shell",
+                            "toolCallId": "c1",
+                            "fullCommandText": "git init demo",
+                        },
+                    },
+                },
+                {
+                    "type": "permission.completed",
+                    "data": {
+                        "requestId": "r1",
+                        "toolCallId": "c1",
+                        "result": {"kind": "cancelled", "reason": "Session aborted"},
+                    },
+                },
+                {
+                    "type": "session.permissions_changed",
+                    "data": {
+                        "allowAllPermissions": True,
+                        "previousAllowAllPermissionMode": "off",
+                        "allowAllPermissionMode": "on",
+                    },
+                },
+            ],
+        )
+    )
+    assert [e.kind for e in events] == [
+        "permission.decision",
+        "permission.decision",
+        "permission.change",
+    ]
+    assert events[1].payload["permissions"][0]["decision"] == "cancelled"
+    assert events[1].payload["permissions"][0]["subject"] == "git init demo"
+    assert events[2].payload["permissions"][0]["mode"] == "allow-all on"
+
+
+def gemini_message(status: str, response: dict | None, **more: object) -> dict:
+    call: dict = {
+        "id": "c1",
+        "name": "run_shell_command",
+        "args": {"command": "git show nope"},
+        "status": status,
+    }
+    if response is not None:
+        call["result"] = [{"functionResponse": {"id": "c1", "response": response}}]
+    return {
+        "id": "m1",
+        "timestamp": "2026-09-08T10:00:02.000Z",
+        "type": "gemini",
+        "content": "On it.",
+        "toolCalls": [call],
+        **more,
+    }
+
+
+def parse_gemini(tmp_path: Path, records: list[object]) -> list:
+    path = jsonl_file(tmp_path, "session-s1.jsonl", records)
+    return parse_as(path, "gemini_cli.chats", "gemini_cli")
+
+
+@pytest.mark.parametrize(
+    ("status", "response", "is_error", "exit_code"),
+    [
+        ("success", {"output": "Output: fine\nProcess Group PGID: 7"}, False, None),
+        ("success", {"output": "Output: x\nExit Code: 128\nProcess Group PGID: 7"}, True, 128),
+        # Printed by the command itself, with more output after it.
+        ("success", {"output": "Output: x\nExit Code: 5\nmore\nBackground PIDs: 8"}, False, None),
+        ("cancelled", {"error": "[Operation Cancelled]"}, True, None),
+    ],
+)
+def test_gemini_one_call_written_twice_is_one_call_with_its_outcome(
+    tmp_path: Path, status: str, response: dict, is_error: bool, exit_code: int | None
+) -> None:
+    sent_back = {
+        "id": "m2",
+        "type": "user",
+        "content": [{"functionResponse": {"id": "c1", "response": response}}],
+    }
+    events = parse_gemini(
+        tmp_path, [gemini_message("scheduled", None), gemini_message(status, response), sent_back]
+    )
+    # Both repeated lines stay in the case, at a kind that is not a turn.
+    assert [e.kind for e in events] == [
+        "config.snapshot",
+        "assistant.text",
+        "tool.call",
+        "command.exec",
+        "tool.result",
+        "config.snapshot",
+    ]
+    assert events[0].payload["rewritten_at"] == "line:2"
+    assert events[4].payload["is_error"] is is_error
+    assert events[4].payload["exit_code"] == exit_code
+
+
+def test_gemini_an_interrupted_call_stays_a_call_without_a_result(tmp_path: Path) -> None:
+    kinds = [e.kind for e in parse_gemini(tmp_path, [gemini_message("scheduled", None)])]
+    assert kinds == ["assistant.text", "tool.call", "command.exec"]
+
+
+def test_gemini_an_earlier_state_that_says_more_is_not_folded_away(tmp_path: Path) -> None:
+    first = gemini_message("scheduled", None, content="I will look first.")
+    events = parse_gemini(tmp_path, [first, gemini_message("success", {"output": "x"})])
+    assert any(e.kind == "assistant.text" and "look first" in e.payload["text"] for e in events)
+
+
+def test_gemini_a_result_only_the_model_was_sent_is_a_result(tmp_path: Path) -> None:
+    sent_back = {
+        "id": "m2",
+        "type": "user",
+        "content": [{"functionResponse": {"id": "c1", "response": {"error": "refused"}}}],
+    }
+    events = parse_gemini(tmp_path, [gemini_message("scheduled", None), sent_back])
+    result = next(e for e in events if e.kind == "tool.result")
+    assert result.payload["tool_use_id"] == "c1"
+    assert result.payload["is_error"] is True

@@ -1,6 +1,6 @@
 // Generated from the artifact catalogue. Do not edit by hand:
 // run `afx export-collection` and commit the result.
-// Catalogue digest: 92f793851e33
+// Catalogue digest: f73d33e7e711
 //
 // An empty result from this rule means the paths it searched held nothing. It does
 // not mean the host is clean. Unverified catalogue entries, relocated data trees and
@@ -1042,7 +1042,9 @@ let AgentPaths = datatable(Agent: string, ArtifactId: string, Fragment: string)
     "copilot", "copilot.cache", "Library/Caches/copilot",
     "copilot", "copilot.cache", "Library\\Caches\\copilot",
     "copilot", "copilot.command_history", ".copilot/command-history-state",
+    "copilot", "copilot.command_history", ".copilot/command-history-state.json",
     "copilot", "copilot.command_history", ".copilot\\command-history-state",
+    "copilot", "copilot.command_history", ".copilot\\command-history-state.json",
     "copilot", "copilot.config_json", ".copilot/config.json",
     "copilot", "copilot.config_json", ".copilot\\config.json",
     "copilot", "copilot.extensions_and_plugins", ".copilot/extensions",
@@ -1497,7 +1499,9 @@ let AgentPaths = datatable(Agent: string, ArtifactId: string, Fragment: string)
     "gemini_cli", "gemini_cli.chats", ".gemini\\tmp",
     "gemini_cli", "gemini_cli.commands", ".gemini/commands",
     "gemini_cli", "gemini_cli.commands", ".gemini\\commands",
+    "gemini_cli", "gemini_cli.credentials", ".gemini/gemini-credentials.json",
     "gemini_cli", "gemini_cli.credentials", ".gemini/oauth_creds.json",
+    "gemini_cli", "gemini_cli.credentials", ".gemini\\gemini-credentials.json",
     "gemini_cli", "gemini_cli.credentials", ".gemini\\oauth_creds.json",
     "gemini_cli", "gemini_cli.google_accounts", ".gemini/google_accounts.json",
     "gemini_cli", "gemini_cli.google_accounts", ".gemini\\google_accounts.json",

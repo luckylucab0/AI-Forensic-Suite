@@ -46,6 +46,8 @@ class CopilotParser:
             "model": None,
             "session_id": _session_from_path(context),
             "cwd": None,
+            # What each permission request asked for, by call id: the answer names only the id.
+            "asked": {},
         }
 
         for line in iter_lines(context.local_path):
@@ -206,6 +208,10 @@ class CopilotParser:
             return
 
         if event_type == "tool.execution_complete":
+            # `success` says that the tool ran, not that the command did: a command that ends
+            # with 128 is still recorded as a success, with its exit code beside it.
+            shell = data.get("shellExecution")
+            exit_code = shell.get("exitCode") if isinstance(shell, dict) else None
             yield Event(
                 kind="tool.result",
                 provenance=context.provenance(line.locator),
@@ -215,7 +221,8 @@ class CopilotParser:
                 payload={
                     "tool_use_id": data.get("toolCallId"),
                     "tool": data.get("toolName"),
-                    "is_error": data.get("success") is False,
+                    "is_error": data.get("success") is False or exit_code not in (None, 0),
+                    "exit_code": exit_code,
                     "text": text_of(data.get("result")),
                     "models": models,
                 },
@@ -239,6 +246,79 @@ class CopilotParser:
                     + str(data.get("agentDisplayName") or data.get("agentName") or "")
                     + (f" ({data['error']})" if data.get("error") else ""),
                     "subagent": data.get("agentName"),
+                    "models": models,
+                },
+                parse_problem=note,
+                **common,
+            )
+            return
+
+        if event_type == "session.permissions_changed":
+            # The rules changing, not an answer given under them: from here on the agent does,
+            # or no longer does, ask before it acts.
+            allowed = data.get("allowAllPermissions")
+            mode = data.get("allowAllPermissionMode") or ("on" if allowed else "off")
+            before = data.get("previousAllowAllPermissionMode")
+            yield Event(
+                kind="permission.change",
+                provenance=context.provenance(line.locator),
+                agent=self.name,
+                raw=record,
+                actor="user",
+                payload={
+                    "text": f"allow all permissions changed from {before} to {mode}",
+                    "permissions": [
+                        {
+                            "mode": f"allow-all {mode}",
+                            "previous": f"allow-all {before}",
+                            "scope": "session",
+                        }
+                    ],
+                    "mode": f"allow-all {mode}",
+                    "allow_all": allowed,
+                },
+                parse_problem=note,
+                **common,
+            )
+            return
+
+        if event_type in ("permission.requested", "permission.completed"):
+            call_id = data.get("toolCallId")
+            if event_type == "permission.requested":
+                request = data.get("permissionRequest")
+                request = request if isinstance(request, dict) else {}
+                call_id = request.get("toolCallId")
+                subject = (
+                    request.get("fullCommandText")
+                    or request.get("fileName")
+                    or request.get("url")
+                    or request.get("kind")
+                )
+                state["asked"][data.get("requestId")] = subject
+                decision, reason = "requested", request.get("intention")
+            else:
+                result = data.get("result")
+                result = result if isinstance(result, dict) else {}
+                subject = state["asked"].get(data.get("requestId"))
+                decision, reason = str(result.get("kind") or "unknown"), result.get("reason")
+            yield Event(
+                kind="permission.decision",
+                provenance=context.provenance(line.locator),
+                agent=self.name,
+                raw=record,
+                actor="system" if decision == "requested" else "user",
+                payload={
+                    "text": f"permission {decision}: {subject or 'subject not recorded'}",
+                    "tool_use_id": call_id,
+                    "permissions": [
+                        {
+                            "mode": data.get("permissionMode"),
+                            "decision": decision,
+                            "subject": subject,
+                        }
+                    ],
+                    "reason": reason,
+                    "decided_by": data.get("decisionSource"),
                     "models": models,
                 },
                 parse_problem=note,

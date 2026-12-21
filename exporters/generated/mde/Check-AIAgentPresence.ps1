@@ -1,6 +1,6 @@
 # Generated from the artifact catalogue. Do not edit by hand:
 # run `afx export-collection` and commit the result.
-# Catalogue digest: 92f793851e33
+# Catalogue digest: f73d33e7e711
 #
 # An empty result from this rule means the paths it searched held nothing. It does
 # not mean the host is clean. Unverified catalogue entries, relocated data trees and
@@ -589,6 +589,7 @@ $targets = @(
     @{ Agent = 'copilot'; Id = 'copilot.agents_skills_hooks'; Path = '$profile\.copilot\skills' }
     @{ Agent = 'copilot'; Id = 'copilot.cache'; Path = '$profile\AppData\Local\copilot' }
     @{ Agent = 'copilot'; Id = 'copilot.command_history'; Path = '$profile\.copilot\command-history-state' }
+    @{ Agent = 'copilot'; Id = 'copilot.command_history'; Path = '$profile\.copilot\command-history-state.json' }
     @{ Agent = 'copilot'; Id = 'copilot.config_json'; Path = '$profile\.copilot\config.json' }
     @{ Agent = 'copilot'; Id = 'copilot.extensions_and_plugins'; Path = '$profile\.copilot\extensions' }
     @{ Agent = 'copilot'; Id = 'copilot.extensions_and_plugins'; Path = '$profile\.copilot\installed-plugins' }
@@ -745,6 +746,7 @@ $targets = @(
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.chats'; Path = '$profile\.gemini\sessions' }
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.chats'; Path = '$profile\.gemini\tmp' }
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.commands'; Path = '$profile\.gemini\commands' }
+    @{ Agent = 'gemini_cli'; Id = 'gemini_cli.credentials'; Path = '$profile\.gemini\gemini-credentials.json' }
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.credentials'; Path = '$profile\.gemini\oauth_creds.json' }
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.google_accounts'; Path = '$profile\.gemini\google_accounts.json' }
     @{ Agent = 'gemini_cli'; Id = 'gemini_cli.home_tree'; Path = '$profile\.gemini' }

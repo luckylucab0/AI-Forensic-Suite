@@ -4744,7 +4744,9 @@ $EmbeddedCatalogueJson = @'
                         "linux"
                     ],
                     "paths": [
+                        "%USERPROFILE%\\.copilot\\command-history-state.json",
                         "%USERPROFILE%\\.copilot\\command-history-state\\",
+                        "~/.copilot/command-history-state.json",
                         "~/.copilot/command-history-state/"
                     ],
                     "root": "user_profile",
@@ -6964,7 +6966,9 @@ $EmbeddedCatalogueJson = @'
                         "linux"
                     ],
                     "paths": [
+                        "%USERPROFILE%\\.gemini\\gemini-credentials.json",
                         "%USERPROFILE%\\.gemini\\oauth_creds.json",
+                        "~/.gemini/gemini-credentials.json",
                         "~/.gemini/oauth_creds.json"
                     ],
                     "root": "user_profile",
@@ -13088,7 +13092,7 @@ $EmbeddedCatalogueJson = @'
             ]
         }
     ],
-    "sha256": "e8b0a375eade8c07116b647fe3c9f097f916cc36108faeb1341e22f5f549d76b"
+    "sha256": "227cd89f88b85ea43ac561e8b26655cfe49664c0730dff7b07b41738ca4108dc"
 }
 '@
 $script:EmbeddedCatalogue = $EmbeddedCatalogueJson | ConvertFrom-Json

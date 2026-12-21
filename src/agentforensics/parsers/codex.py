@@ -190,7 +190,14 @@ class CodexParser:
     def _rollout(self, context: ParseContext, path: Path | None = None) -> Iterator[Event]:
         # Session-wide facts arrive in their own records and apply to everything after
         # them, so they are carried forward rather than looked up per event.
-        state: dict[str, Any] = {"cwd": None, "branch": None, "model": None, "session_id": None}
+        state: dict[str, Any] = {
+            "cwd": None,
+            "branch": None,
+            "model": None,
+            "session_id": None,
+            # Calls without an output yet, each with the commands that ended meanwhile.
+            "open": {},
+        }
 
         for line in iter_lines(path if path is not None else context.local_path):
             if not line.ok:
@@ -214,6 +221,8 @@ class CodexParser:
                 )
                 continue
             if record_type == "turn_context":
+                # A call the last turn left without an output will not get one in this turn.
+                state["open"].clear()
                 if payload.get("cwd"):
                     state["cwd"] = payload["cwd"]
                 if payload.get("model"):
@@ -257,6 +266,15 @@ class CodexParser:
                 # record, and the two producers of this one format have to agree on which
                 # records exist.
                 subtype = str(payload.get("type") or "(no subtype)")
+                item = _mapping(payload.get("item"))
+                if item.get("type") == "CommandExecution" and len(state["open"]) == 1:
+                    # The call's own output says only that the script around the command
+                    # ended. Whether the command failed or was declined is said here, under an
+                    # id of its own, so the two are joined by position, and only while a
+                    # single call is open: with two, the record does not say whose it is.
+                    # shortcut: commands of parallel calls stay unjoined, revisit when the
+                    # agent writes the call id into this item.
+                    next(iter(state["open"].values())).append(item)
                 yield Event(
                     kind="config.snapshot",
                     provenance=context.provenance(line.locator),
@@ -413,6 +431,7 @@ class CodexParser:
                 parse_problem=note or problem,
                 **common,
             )
+            state["open"][payload["tool_use_id"]] = []
             command = arguments.get("command")
             if command:
                 # A shell call is the one item type whose effect is unambiguous from the
@@ -449,6 +468,22 @@ class CodexParser:
         if item_type in ("function_call_output", "custom_tool_call_output"):
             output = item.get("output")
             failed = isinstance(output, dict) and output.get("success") is False
+            ran = [
+                {
+                    "command": text_of(entry.get("command")),
+                    "status": entry.get("status"),
+                    "exit_code": entry.get("exit_code"),
+                }
+                for entry in state["open"].pop(item.get("call_id"), [])
+            ]
+            # One failed or declined command marks the whole call, because the call has one
+            # result: each command keeps its own status and exit code beside it.
+            bad = [
+                entry
+                for entry in ran
+                if entry["status"] in ("failed", "declined") or entry["exit_code"] not in (None, 0)
+            ]
+            shown = (bad or ran or [{}])[0]
             yield Event(
                 kind="tool.result",
                 provenance=context.provenance(line.locator),
@@ -457,7 +492,12 @@ class CodexParser:
                 actor="tool",
                 payload={
                     "tool_use_id": item.get("call_id"),
-                    "is_error": bool(failed),
+                    "is_error": failed or bool(bad),
+                    "status": shown.get("status"),
+                    "exit_code": shown.get("exit_code"),
+                    # Not `commands`: that is the index of commands run, and the history
+                    # database already puts each of these in it.
+                    "executions": ran or None,
                     "text": text_of(output),
                 },
                 parse_problem=note,

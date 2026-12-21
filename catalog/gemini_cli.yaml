@@ -365,7 +365,9 @@ artifacts:
   - windows
   - linux
   paths:
+  - '%USERPROFILE%\.gemini\gemini-credentials.json'
   - '%USERPROFILE%\.gemini\oauth_creds.json'
+  - ~/.gemini/gemini-credentials.json
   - ~/.gemini/oauth_creds.json
   format: json
   sensitivity: secret
@@ -379,6 +381,8 @@ artifacts:
     Metadata and a hash only. The configuration reference describes OAuth as an authentication method and the paths module names the directory, but no page read here names the credential file itself, so the filename is unverified.
 
     Promoted by the source verification pass, which was asked to find a source for this path: the storage module declares the filename and joins it onto the global agent directory. No prose documentation states it. This file uses the agent directory directly rather than the runtime directory, so unlike the account file and the saved chats it does not move under the macOS Seatbelt sandbox.
+
+    gemini-credentials.json is the encrypted store the product falls back to where the system has no keychain, which is the usual case on a server or in a container. packages/core/src/services/fileKeychain.ts builds the path. It holds the API key a person typed in, and it was missing here until a real run showed it copied into a bundle by the entry for the whole home tree. Encryption is no reason to collect it: a key an examination does not need does not belong in a bundle.
   parser: null
 - id: gemini_cli.project_config
   category: project_instructions

@@ -149,7 +149,7 @@ function Measure-Family($name) {
 #     27 path(s) a registry key
 #    361 path(s) anchored in a working copy
 #    336 path(s) anchored in an environment variable
-#   1505 path(s) for the other platform
+#   1507 path(s) for the other platform
 $Probes = @{
     'amazonq' = @(
         'walk amazonq.cli_settings,amazonq.cli_state_database %LOCALAPPDATA%\amazon-q'
@@ -370,6 +370,7 @@ $Probes = @{
         'walk copilot.agents_skills_hooks,copilot.command_history,copilot.config_json,copilot.extensions_and_plugins,copilot.ide_locks,copilot.instructions,copilot.logs,copilot.lsp_config,copilot.mcp_config,copilot.mcp_credentials,copilot.permissions,copilot.providers,copilot.session_state,copilot.session_store,copilot.session_store_sidecars,copilot.settings %USERPROFILE%\.copilot'
         'check copilot.agents_skills_hooks %USERPROFILE%\.copilot\agents'
         'check copilot.command_history %USERPROFILE%\.copilot\command-history-state'
+        'check copilot.command_history %USERPROFILE%\.copilot\command-history-state.json'
         'check copilot.config_json %USERPROFILE%\.copilot\config.json'
         'check copilot.instructions %USERPROFILE%\.copilot\copilot-instructions.md'
         'check copilot.extensions_and_plugins %USERPROFILE%\.copilot\extensions'
@@ -486,6 +487,7 @@ $Probes = @{
         'check gemini_cli.agent_acknowledgments %USERPROFILE%\.gemini\acknowledgments\agents.json'
         'check gemini_cli.agent_definitions %USERPROFILE%\.gemini\agents\**'
         'check gemini_cli.commands %USERPROFILE%\.gemini\commands'
+        'check gemini_cli.credentials %USERPROFILE%\.gemini\gemini-credentials.json'
         'check gemini_cli.google_accounts %USERPROFILE%\.gemini\google_accounts.json'
         'check gemini_cli.project_runtime_trees %USERPROFILE%\.gemini\history\<project-hash>'
         'check gemini_cli.install_evidence %USERPROFILE%\.gemini\installation_id'

@@ -151,7 +151,7 @@ measure() {
 #     27 path(s) a registry key
 #    368 path(s) anchored in a working copy
 #    336 path(s) anchored in an environment variable
-#    821 path(s) for the other platform
+#    823 path(s) for the other platform
 #      1 path(s) in a scratch directory shared with every process on the machine
 probes_for() {
     case "$1" in
@@ -646,6 +646,7 @@ check copilot.mcp_config_jetbrains ~/.config/github-copilot/intellij/mcp.json
 walk copilot.agents_skills_hooks,copilot.command_history,copilot.config_json,copilot.extensions_and_plugins,copilot.ide_locks,copilot.instructions,copilot.logs,copilot.lsp_config,copilot.mcp_config,copilot.mcp_credentials,copilot.permissions,copilot.providers,copilot.session_event_log,copilot.session_state,copilot.session_store,copilot.session_store_sidecars,copilot.settings ~/.copilot
 check copilot.agents_skills_hooks ~/.copilot/agents
 check copilot.command_history ~/.copilot/command-history-state
+check copilot.command_history ~/.copilot/command-history-state.json
 check copilot.config_json ~/.copilot/config.json
 check copilot.instructions ~/.copilot/copilot-instructions.md
 check copilot.extensions_and_plugins ~/.copilot/extensions
@@ -896,6 +897,7 @@ check gemini_cli.mcp_oauth_tokens ~/.gemini/a2a-oauth-tokens.json
 check gemini_cli.agent_acknowledgments ~/.gemini/acknowledgments/agents.json
 check gemini_cli.agent_definitions ~/.gemini/agents/**
 check gemini_cli.commands ~/.gemini/commands
+check gemini_cli.credentials ~/.gemini/gemini-credentials.json
 check gemini_cli.google_accounts ~/.gemini/google_accounts.json
 check gemini_cli.project_runtime_trees ~/.gemini/history/<project-hash>
 check gemini_cli.install_evidence ~/.gemini/installation_id
