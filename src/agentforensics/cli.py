@@ -398,9 +398,21 @@ def cmd_normalize(args: argparse.Namespace) -> int:
             # newline="" so that two platforms produce the same bytes. A log gets hashed
             # and compared, and a CRLF translation would break that for no gain.
             with destination.open("w", encoding="utf-8", newline="") as handle:
-                report = write_unified_log(source, catalogue, handle, kind=args.kind)
+                report = write_unified_log(
+                    source,
+                    catalogue,
+                    handle,
+                    kind=args.kind,
+                    allow_unverified=args.allow_unverified,
+                )
         else:
-            report = write_unified_log(source, catalogue, sys.stdout, kind=args.kind)
+            report = write_unified_log(
+                source,
+                catalogue,
+                sys.stdout,
+                kind=args.kind,
+                allow_unverified=args.allow_unverified,
+            )
     except (BundleError, OSError) as exc:
         _write(sys.stderr, f"normalize: {exc}")
         return EXIT_ERROR
@@ -1181,6 +1193,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     normalize.add_argument("source", help="bundle directory, collected tree, or profile")
     normalize.add_argument("--catalog", default="catalog", help="catalogue directory")
+    normalize.add_argument(
+        "--allow-unverified",
+        action="store_true",
+        help="read a bundle that fails its integrity check; the summary records that it failed",
+    )
     normalize.add_argument(
         "--out", help="write to a file instead of stdout. The summary goes to stderr either way."
     )

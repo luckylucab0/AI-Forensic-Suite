@@ -275,17 +275,8 @@ def ingest(
     unasked_for_logs = set(catalogue.databases_without_a_claimed_log())
     source = open_source(path, catalogue, kind, matcher)
     record = source.bundle()
-    integrity_failure: str | None = None
+    integrity, integrity_failure = check_integrity(source, path, allow_unverified)
     if isinstance(source, NativeBundle):
-        verified = verify_bundle(path)
-        if not verified.ok:
-            integrity_failure = verified.summary()
-            if not allow_unverified:
-                raise BundleError(
-                    f"{path} failed its integrity check ({integrity_failure}), so nothing "
-                    "was imported. Run `afx verify` for the details; pass --allow-unverified "
-                    "to import it anyway, which the case then records."
-                )
         known = case.query(
             "SELECT manifest_sha256 FROM bundles WHERE bundle_uuid = ?", [record.bundle_uuid]
         )
@@ -295,9 +286,9 @@ def ingest(
                 "manifest. Two evidence states cannot share one collection id; import this "
                 "one into a separate case and compare them."
             )
-        record = replace(record, integrity="failed" if integrity_failure else "verified")
+        record = replace(record, integrity=integrity)
     else:
-        record = replace(record, integrity="none", supersedes=_superseded(case, source, record))
+        record = replace(record, integrity=integrity, supersedes=_superseded(case, source, record))
     # Only a native bundle carries them: no adapter over a plain tree can recover which
     # directories the user had open. Absent is passed on as absent.
     roots = tuple(getattr(source, "project_roots", ()) or ())
@@ -424,6 +415,29 @@ def ingest(
 
     case.set_meta("last_ingest", record.bundle_uuid)
     return report
+
+
+def check_integrity(source: Source, path: Path, allow_unverified: bool) -> tuple[str, str | None]:
+    """Verify a native bundle against its manifest before anything reads it.
+
+    Returns the state (verified, failed or none) and, when it failed, what failed. A
+    failure raises unless `allow_unverified` is set. A tree has no manifest to check, so
+    its state is none. Shared by `ingest` and `normalize`, so neither reads a bundle the
+    other would refuse.
+    """
+    if not isinstance(source, NativeBundle):
+        return "none", None
+    verified = verify_bundle(path)
+    if verified.ok:
+        return "verified", None
+    failure = verified.summary()
+    if not allow_unverified:
+        raise BundleError(
+            f"{path} failed its integrity check ({failure}), so nothing was read. Run "
+            "`afx verify` for the details; pass --allow-unverified to read it anyway, "
+            "which the output then records."
+        )
+    return "failed", failure
 
 
 def _superseded(case: Case, source: Source, record: BundleRecord) -> str | None:
@@ -580,4 +594,4 @@ def _filesystem_events(bundle_uuid: str, entry: SourceEntry) -> list[Event]:
     ]
 
 
-__all__ = ["IngestReport", "ingest", "open_source"]
+__all__ = ["IngestReport", "check_integrity", "ingest", "open_source"]

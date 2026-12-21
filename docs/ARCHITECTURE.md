@@ -321,6 +321,21 @@ interpretation and not evidence: the original record is always there to re-read.
 idempotent. The same evidence produces the same identifiers, so ingesting a bundle twice
 does not double a case, and a finding from last week still points at the same event.
 
+Idempotent applies to the same evidence only. A native bundle is verified against its
+manifest before anything is read, and one that fails is refused; `--allow-unverified` reads
+it anyway and the case records `integrity = failed` and an `integrity_check_failed` gap. A
+collection id already in the case with a different manifest is refused. A collected tree
+has no manifest (`integrity = none`), so its bundle id is derived from its path and a
+fingerprint of its content: a tree that changed between two imports becomes a second
+bundle row whose `supersedes` names the first, and the first state stays as it was.
+
+A tool call and its result are paired by the agent's own call id inside one bundle and one
+session (one file when the record names no session), never across the case. The pairing
+gives each call, and each finding over a call or its effect, an `outcome`: `completed`,
+`error` (a refusal lands here too), `no_result` (attempted, not known to have run) or
+`ambiguous` (more than one result in scope). A transcript records what the agent asked
+for; only a result says what happened to it.
+
 Event kinds are deliberately agent-neutral: `session.start`, `session.end`, `user.prompt`,
 `assistant.text`, `assistant.thinking`, `tool.call`, `tool.result`, `file.read`,
 `file.write`, `file.snapshot`, `command.exec`, `network.request`, `mcp.call`,

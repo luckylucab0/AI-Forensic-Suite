@@ -273,7 +273,10 @@ in eine Datei speichern und mit `afx scan` wieder einlesen kann. Die Timeline ni
 `kind`, `since`, `until`, `session` und `no_fs`, dieselben Filter wie `afx timeline`. Die
 Tool-Seite nimmt `agent`, `tool`, `session`, `since`, `until`, `failed` und `q`; ihre Zahlen
 pro Tool werden ohne den Tool-Filter erhoben, damit ein Chip sagt, wie viele Zeilen er
-zeigen würde, und nicht, wie viele ohnehin schon auf dem Schirm stehen.
+zeigen würde, und nicht, wie viele ohnehin schon auf dem Schirm stehen. Jede Zeile trägt
+`result` und `outcome`, die Zuordnung aus [ARCHITECTURE.de.md](ARCHITECTURE.de.md): Ein
+Ergebnis wird nur aus dem Bundle und der Sitzung des Aufrufs genommen, und `failed` zählt
+einen Aufruf, dessen einziges Ergebnis dort ein Fehler ist.
 
 Ein Export ist immer die ganze Ansicht und nie die Seite auf dem Schirm: `timeline`,
 `findings`, `instructions`, `conversations`, `artifacts` und `tools`. Den Timeline-Export
