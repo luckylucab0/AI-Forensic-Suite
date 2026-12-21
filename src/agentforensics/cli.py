@@ -737,6 +737,8 @@ def _csv_rows(text: str) -> int:
     """
     import csv
 
+    # The reader's default limit is 128 KiB per cell, and one tool result can exceed that.
+    csv.field_size_limit(max(csv.field_size_limit(), len(text)))
     # keepends, so a quoted cell that spans lines is rejoined by the reader rather than
     # read as two rows.
     return max(0, sum(1 for _ in csv.reader(text.splitlines(keepends=True))) - 1)

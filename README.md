@@ -250,6 +250,8 @@ pseudonymization, and a shell fallback collector.
   run a collection
 - [docs/SUPPORT.md](docs/SUPPORT.md), the generated support reference: which agents are
   read, how completely, and which of four reasons applies to everything that is not
+- [docs/VALIDATION.md](docs/VALIDATION.md), the validation matrix: what was tested with a
+  real agent on a real system, and what is still open
 - [docs/ARTIFACTS.md](docs/ARTIFACTS.md), the generated artifact reference, grouped by
   how fast each artifact disappears
 - [docs/BUNDLE_FORMAT.md](docs/BUNDLE_FORMAT.md), the evidence bundle format
