@@ -1,13 +1,14 @@
 {
   "_comment": "sha256 of each English document whose German sibling was confirmed current. Refresh with scripts/check_translations.py --update after updating a translation, or after an English edit that needs none.",
   "english_hashes": {
-    "CONTRIBUTING.md": "b9f061736d1f54afa45567af88f593cad8da7caf8f32532463b1ba840c3afe53",
-    "README.md": "156870b823bed0d932ae72854c0b8eb50a62e97f1151fcd39a914c12598d447a",
+    "CONTRIBUTING.md": "069dfac8962955ddfb2cc1592e00282f1a7278787be9bed3712d84bfb19da483",
+    "README.md": "23aefe7671040b5237d49e2d6fde59f8c426f009cbe5964ddabe8f6657dd97f5",
     "SECURITY.md": "d762c856c43ffe27dab58d6f00918c2e0fb47f1f2dcea722e64c6259c2eb0041",
     "docs/ARCHITECTURE.md": "c7004dec7617ff64922314014edea2bc4794ea75968acbc5af3b2044eb6867a5",
     "docs/BUNDLE_FORMAT.md": "8763b350b58e571f32e6555300356708f613ef24636d28eb6eb5004735439e3b",
     "docs/COLLECTION.md": "24707a3cd3131275f59a699c0ed074d57babfdf8608ec40d115f36747ab40ecf",
     "docs/UNIFIED_FORMAT.md": "e766a0cf892fbba1fd05f8f4c63cf6b700c52fa6bbdf61b2efa4c5b887f3735a",
+    "docs/VALIDATION_PROTOCOL.md": "89ff0bcf94fccbe9b351eca0a2517963350f523278778740183ce04cfd3d193a",
     "docs/WEBUI.md": "47e0c356f3d7a5d048ac12b7050de5fa1dc95c2ac0d2b51afce9ca008d1e5660"
   }
 }

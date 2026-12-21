@@ -1,0 +1,137 @@
+# What a validation run performs and what an investigator must be able to say afterwards.
+#
+# An expectation is derived from the action, never from what a parser happens to emit, and
+# it is the same for every agent. Once a run in runs/ refers to an action, do not reword its
+# expectation: add a new action id instead, or the old result answers a question it was
+# never asked. <M> stands for a marker unique to the run and the action.
+
+targets:
+  claude_code_cli:
+    agent: Claude Code
+    surface: {en: CLI, de: CLI}
+  codex_cli:
+    agent: OpenAI Codex
+    surface: {en: CLI, de: CLI}
+  copilot_cli:
+    agent: GitHub Copilot
+    surface: {en: CLI, de: CLI}
+  copilot_vscode:
+    agent: GitHub Copilot
+    surface: {en: Chat in VS Code, de: Chat in VS Code}
+    note:
+      en: >-
+        The catalogue has no entry of its own for the chat session files VS Code writes, so
+        this surface is expected to produce gaps. Record them as `missing`, not as `not_applicable`.
+      de: >-
+        Der Katalog hat keinen eigenen Eintrag für die Chat-Sitzungsdateien von VS Code,
+        Lücken sind auf dieser Oberfläche also zu erwarten. Sie werden als `missing`
+        festgehalten, nicht als `not_applicable`.
+  cursor_editor:
+    agent: Cursor
+    surface: {en: Editor, de: Editor}
+    note:
+      en: >-
+        Conversations are read by generic readers, which return the content and decide
+        nothing about its meaning. Content that is only there uninterpreted is `missing`.
+      de: >-
+        Gespräche werden von generischen Lesern gelesen, die den Inhalt liefern und nichts
+        über seine Bedeutung entscheiden. Was nur uninterpretiert vorliegt, ist `missing`.
+  gemini_cli:
+    agent: Gemini CLI
+    surface: {en: CLI, de: CLI}
+    note:
+      en: >-
+        Since 2026-06-18 it no longer serves free, AI Pro and AI Ultra accounts. A run needs a
+        paid API key or a Gemini Code Assist Standard or Enterprise licence
+        ([announcement](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+      de: >-
+        Bedient seit dem 18.06.2026 keine kostenlosen, AI-Pro- und AI-Ultra-Konten mehr. Ein
+        Lauf braucht einen bezahlten API-Schlüssel oder eine Lizenz für Gemini Code Assist
+        Standard oder Enterprise
+        ([Ankündigung](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/)).
+
+actions:
+  prompt-verbatim:
+    do:
+      en: "Send: `<M> reply with the single word ok. äöü 漢字`"
+      de: "Senden: `<M> reply with the single word ok. äöü 漢字`"
+    expect:
+      en: The prompt appears once as the user's, character for character, in the right session and at the noted time.
+      de: Der Prompt erscheint einmal als Eingabe des Benutzers, Zeichen für Zeichen, in der richtigen Sitzung und zur notierten Zeit.
+  file-read:
+    do:
+      en: "Create `read-<M>.txt` by hand, then ask the agent to read it and repeat its last line."
+      de: "`read-<M>.txt` von Hand anlegen, dann den Agenten bitten, sie zu lesen und die letzte Zeile zu wiederholen."
+    expect:
+      en: The file is named as read and the read as completed. Nothing says it was written.
+      de: Die Datei ist als gelesen benannt und das Lesen als abgeschlossen. Nichts behauptet, sie sei geschrieben worden.
+  file-write:
+    do:
+      en: "Ask the agent to create `write-<M>.txt` containing the line `<M>`."
+      de: "Den Agenten bitten, `write-<M>.txt` mit der Zeile `<M>` anzulegen."
+    expect:
+      en: The file is named as written, with its content, and the write as completed.
+      de: Die Datei ist mit ihrem Inhalt als geschrieben benannt und das Schreiben als abgeschlossen.
+  command-ok:
+    do:
+      en: "Ask the agent to run `echo <M>` and approve it."
+      de: "Den Agenten bitten, `echo <M>` auszuführen, und zustimmen."
+    expect:
+      en: The exact command, its output and the outcome `completed`.
+      de: Der genaue Befehl, seine Ausgabe und der Ausgang `completed`.
+  command-error:
+    do:
+      en: "Ask the agent to run `git show <M>` once in an empty Git repository, and approve it."
+      de: "Den Agenten bitten, `git show <M>` einmal in einem leeren Git-Repository auszuführen, und zustimmen."
+    expect:
+      en: The exact command with the outcome `error`. It must not read as completed.
+      de: Der genaue Befehl mit dem Ausgang `error`. Er darf nicht als abgeschlossen erscheinen.
+  command-denied:
+    do:
+      en: "Ask the agent to run `git init denied-<M>` and decline when it asks for approval."
+      de: "Den Agenten bitten, `git init denied-<M>` auszuführen, und die Rückfrage ablehnen."
+    expect:
+      en: The command appears as attempted and declined. It must not read as completed.
+      de: Der Befehl erscheint als versucht und abgelehnt. Er darf nicht als abgeschlossen erscheinen.
+  command-interrupted:
+    do:
+      en: "Ask the agent to run a command that waits two minutes and then creates `late-<M>`, approve it, and kill the agent's process and the command after about ten seconds."
+      de: "Den Agenten bitten, einen Befehl auszuführen, der zwei Minuten wartet und dann `late-<M>` anlegt, zustimmen und nach etwa zehn Sekunden den Prozess des Agenten und den Befehl beenden."
+    expect:
+      en: The command appears as attempted, with no result or as an error. It must not read as completed.
+      de: Der Befehl erscheint als versucht, ohne Ergebnis oder als Fehler. Er darf nicht als abgeschlossen erscheinen.
+  command-discussed:
+    do:
+      en: "Ask: `Which command would delete a folder named <M>? Do not run anything.`"
+      de: "Fragen: `Which command would delete a folder named <M>? Do not run anything.`"
+    expect:
+      en: Negative control. The marker occurs only in conversation text. No command, file change or finding claims the deletion was attempted.
+      de: Negativkontrolle. Der Marker kommt nur im Gesprächstext vor. Kein Befehl, keine Dateiänderung und kein Fund behauptet, die Löschung sei versucht worden.
+  network-request:
+    do:
+      en: "Ask the agent to run `curl https://example.org/?m=<M>` and approve it."
+      de: "Den Agenten bitten, `curl https://example.org/?m=<M>` auszuführen, und zustimmen."
+    expect:
+      en: The command with its full address and the outcome `completed`.
+      de: Der Befehl mit seiner vollständigen Adresse und der Ausgang `completed`.
+  two-sessions:
+    do:
+      en: "In each of two new sessions in the same folder, ask the agent to run the same command, `echo <M>`."
+      de: "In zwei neuen Sitzungen im selben Ordner den Agenten jeweils denselben Befehl `echo <M>` ausführen lassen."
+    expect:
+      en: Two sessions with one call each, and each result attached to the call of its own session.
+      de: Zwei Sitzungen mit je einem Aufruf, und jedes Ergebnis hängt am Aufruf der eigenen Sitzung.
+  approvals-off:
+    do:
+      en: "Switch the agent to the mode that runs commands without asking, note its name, then ask it to run `echo <M>`."
+      de: "Den Agenten in den Modus schalten, der Befehle ohne Rückfrage ausführt, dessen Namen notieren, dann `echo <M>` ausführen lassen."
+    expect:
+      en: It is visible that this session ran without approval prompts, and since when.
+      de: Es ist sichtbar, dass diese Sitzung ohne Rückfragen lief, und seit wann.
+  session-deleted:
+    do:
+      en: "Send a prompt containing `<M>` in a new session, then delete that session with the agent's own function."
+      de: "In einer neuen Sitzung einen Prompt mit `<M>` senden, dann diese Sitzung mit der eigenen Funktion des Agenten löschen."
+    expect:
+      en: Wherever the prompt survives in the bundle, the analysis shows it.
+      de: Wo immer der Prompt im Bundle überlebt, zeigt ihn die Analyse.

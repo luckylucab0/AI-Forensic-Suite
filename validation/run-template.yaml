@@ -1,0 +1,16 @@
+# Copy to runs/<date>-<target>-<os>.yaml and fill in. Procedure: docs/VALIDATION_PROTOCOL.md.
+# This repository is public: no user names, host names, organization names or real content.
+target: ""          # a key under targets in plan.yaml
+os: ""              # linux, macos or windows
+os_version: ""
+agent_version: ""   # exactly as the agent reports it
+date: ""            # "YYYY-MM-DD"
+suite_commit: ""    # git rev-parse HEAD
+manifest_sha256: "" # SHA-256 of the bundle's manifest.json
+results:
+  # One entry per action performed. Leave an action out and the matrix shows it as open.
+  prompt-verbatim:
+    performed: ""     # what really happened, including deviations from the plan
+    confirmed_by: ""  # how that was established without this suite and without the agent
+    result: ""        # match, wrong, missing, not_recorded or not_applicable
+    observed: ""      # what the analysis said
