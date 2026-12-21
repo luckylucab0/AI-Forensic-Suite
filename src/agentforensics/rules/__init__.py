@@ -13,7 +13,7 @@ case nobody scanned look the same, and those are opposite conclusions.
 from __future__ import annotations
 
 from agentforensics.rules.conditions import OPERATORS, ConditionError
-from agentforensics.rules.engine import Finding, ScanReport, events, scan
+from agentforensics.rules.engine import REFERENCE_COPIES, Finding, ScanReport, events, scan
 from agentforensics.rules.model import (
     PACKS,
     SEVERITIES,
@@ -31,6 +31,7 @@ from agentforensics.rules.select import EventView, SelectorError
 __all__ = [
     "OPERATORS",
     "PACKS",
+    "REFERENCE_COPIES",
     "SEVERITIES",
     "SEVERITY_ORDER",
     "Aggregate",

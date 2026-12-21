@@ -20,9 +20,11 @@ from typing import Any
 
 import pytest
 
+from agentforensics.catalog import load_catalogue
 from agentforensics.model import Case
 from agentforensics.rules import (
     PACKS,
+    REFERENCE_COPIES,
     SEVERITIES,
     Rule,
     RuleError,
@@ -33,6 +35,7 @@ from agentforensics.rules import (
 from agentforensics.rules import testing as rule_testing
 from agentforensics.rules.conditions import ConditionError, parse
 from agentforensics.rules.select import SelectorError, check, flatten, resolve
+from agentforensics.webui import api
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RULES_DIR = REPO_ROOT / "rules"
@@ -1394,3 +1397,44 @@ def test_every_operator_renders_itself_as_prose(operator: str) -> None:
     rendered = cond({"field": selector, operator: value}).describe()
     assert rendered.startswith(f"{selector} ")
     assert len(rendered) > len(selector) + 2
+
+
+def test_a_match_in_a_reference_copy_is_counted_and_not_reported(tmp_path: Path) -> None:
+    """The marketplace clone is the catalogue; the plugin cache is what runs. The same text
+    is a finding in the second and only a count in the first."""
+    from agentforensics.model import BundleRecord
+    from agentforensics.model.event import Event, Provenance
+
+    write(tmp_path / "rules", "secrets", "AFX-SECRETS-900.yaml", MINIMAL)
+    grouped = MINIMAL.replace("900", "907") + "aggregate:\n  group_by: [agent]\n  min_count: 2\n"
+    write(tmp_path / "rules", "secrets", "AFX-SECRETS-907.yaml", grouped)
+    rules = load(tmp_path / "rules")
+    clone = "claude_code.plugin_marketplaces_clones"
+    with Case.open(tmp_path / "case.sqlite") as case:
+        case.add_bundle(BundleRecord(bundle_uuid="b1", source_kind="directory", source_path="/x"))
+        case.add_events(
+            Event(
+                kind="config.snapshot",
+                provenance=Provenance("b1", f"/x/{artifact}", "aa", artifact, "file"),
+                agent="claude_code",
+                raw={"text": "needle"},
+                payload={"text": "needle"},
+            )
+            for artifact in (clone, "claude_code.plugin_cache")
+        )
+        report = scan(case, rules, store=False)
+        assert [f.rule.id for f in report.findings] == ["AFX-SECRETS-900"]
+        assert report.findings[0].members[0].provenance["artifact_id"] == "claude_code.plugin_cache"
+        assert report.set_aside == {clone: {"AFX-SECRETS-900": 1, "AFX-SECRETS-907": 1}}
+        assert not report.silent, "a rule that matched a reference copy did not match nothing"
+        assert "2 match(es) in claude_code.plugin_marketplaces_clones" in report.summary()
+
+        everything = scan(case, rules, store=False, include_reference_copies=True)
+        assert len(everything.findings) == 3
+        assert not everything.set_aside
+        assert api.findings(case)["reference_copy_events"] == 1
+
+
+def test_every_reference_copy_is_in_the_catalogue() -> None:
+    known = {entry.id for entry in load_catalogue(REPO_ROOT / "catalog").artifacts}
+    assert set(REFERENCE_COPIES) <= known

@@ -53,6 +53,16 @@ QUOTE_LIMIT = 300
 # described by six of them and a count than by sixty, and the events are all linked.
 QUOTE_COUNT = 6
 
+# Public text an agent's vendor or a marketplace publishes and the agent downloads for
+# itself, with the reason a match in it says nothing about what happened on the endpoint.
+# Matches there are counted, never reported as findings unless asked for. ADR 0046.
+REFERENCE_COPIES = {
+    "claude_code.changelog_cache": "the vendor's release notes, which name the options and "
+    "files the rules look for",
+    "claude_code.plugin_marketplaces_clones": "the marketplace's catalogue. A plugin that is "
+    "installed runs from its own copy under plugins/cache, which is scanned as usual",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class Finding:
@@ -96,6 +106,9 @@ class ScanReport:
     # any rule applies to. A large number here is not a clean case, it is a gap in the
     # pack, and it is the number a pack's author should read first.
     events_no_rule_applied: int = 0
+    # Matches in REFERENCE_COPIES, by artifact and then by rule. Not findings, and not
+    # silence either.
+    set_aside: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def by_severity(self) -> dict[str, int]:
         out: dict[str, int] = {}
@@ -130,6 +143,11 @@ class ScanReport:
             lines.append(
                 f"  {self.events_no_rule_applied} event(s) no rule in this pack looks at. "
                 "That is a gap in the pack rather than a clean case."
+            )
+        for artifact, matched in sorted(self.set_aside.items()):
+            lines.append(
+                f"  {sum(matched.values())} match(es) in {artifact} set aside, not findings: "
+                f"{REFERENCE_COPIES[artifact]}. --include-reference-copies reports them."
             )
         return "\n".join(lines)
 
@@ -206,7 +224,13 @@ def _decode_any(text: Any) -> Any:
         return text
 
 
-def scan(case: Case, rules: Sequence[Rule], *, store: bool = True) -> ScanReport:
+def scan(
+    case: Case,
+    rules: Sequence[Rule],
+    *,
+    store: bool = True,
+    include_reference_copies: bool = False,
+) -> ScanReport:
     """Run every rule over every event, and record what happened."""
     started = _now()
     report = ScanReport(
@@ -225,19 +249,28 @@ def scan(case: Case, rules: Sequence[Rule], *, store: bool = True) -> ScanReport
     for event in events(case):
         report.events_read += 1
         looked = False
+        artifact = str(event.provenance.get("artifact_id"))
+        aside = artifact in REFERENCE_COPIES and not include_reference_copies
         for rule in simple:
             if not rule.applies_to(event):
                 continue
             looked = True
             if rule.condition.matches(event):
                 fired.add(rule.id)
-                report.findings.append(_finding(rule, [event]))
+                if aside:
+                    _set_aside(report, artifact, rule)
+                else:
+                    report.findings.append(_finding(rule, [event]))
         for rule in grouped:
             if not rule.applies_to(event):
                 continue
             looked = True
             aggregate = rule.aggregate
             if aggregate is not None and rule.condition.matches(event):
+                if aside:
+                    fired.add(rule.id)
+                    _set_aside(report, artifact, rule)
+                    continue
                 key = tuple(_group_value(event, name) for name in aggregate.group_by)
                 buckets[rule.id].setdefault(key, []).append(event)
         if not looked:
@@ -261,6 +294,11 @@ def scan(case: Case, rules: Sequence[Rule], *, store: bool = True) -> ScanReport
     if store:
         _store(case, report, rules)
     return report
+
+
+def _set_aside(report: ScanReport, artifact: str, rule: Rule) -> None:
+    matched = report.set_aside.setdefault(artifact, {})
+    matched[rule.id] = matched.get(rule.id, 0) + 1
 
 
 # How a finding on a tool call or its effect words what is known about whether it ran. A
