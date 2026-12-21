@@ -162,6 +162,29 @@ class Case:
             "INSERT OR REPLACE INTO case_meta (key, value) VALUES (?, ?)", (key, value)
         )
 
+    def corroborate(self, finding_id: str, source: str, *, withdraw: bool = False) -> bool:
+        """Record, or withdraw, an independent source for a finding. False: nothing changed."""
+        if not self.query("SELECT 1 FROM findings WHERE finding_id = ?", (finding_id,)):
+            raise CaseError(f"no finding {finding_id} in {self.path}")
+        now = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+        with self.transaction() as connection:
+            if withdraw:
+                return bool(
+                    connection.execute(
+                        "UPDATE corroborations SET withdrawn_utc = ? "
+                        " WHERE finding_id = ? AND source = ? AND withdrawn_utc IS NULL",
+                        (now, finding_id, source),
+                    ).rowcount
+                )
+            return bool(
+                connection.execute(
+                    "INSERT INTO corroborations (finding_id, source, recorded_utc) "
+                    "SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM corroborations "
+                    " WHERE finding_id = ? AND source = ? AND withdrawn_utc IS NULL)",
+                    (finding_id, source, now, finding_id, source),
+                ).rowcount
+            )
+
     def add_bundle(self, record: BundleRecord) -> None:
         """Record a collection. Re-ingesting the same one updates the row in place."""
         self._connection.execute(

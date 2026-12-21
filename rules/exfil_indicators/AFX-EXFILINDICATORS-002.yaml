@@ -2,6 +2,7 @@ id: AFX-EXFILINDICATORS-002
 pack: exfil_indicators
 title: A command encoded local data before sending it
 severity: medium
+claim: conclusion
 description: >
   A single command reads or encodes local data and sends it in the same pipeline: a base64
   or gzip stage feeding a network client, or a request whose body is built from a file.

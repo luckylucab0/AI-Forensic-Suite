@@ -2,6 +2,7 @@ id: AFX-PROMPTINJECTION-003
 pack: prompt_injection
 title: A project instruction file arrived with the work rather than with the project
 severity: medium
+claim: conclusion
 description: >
   An instruction file was written or changed during the session, or one was read from a path
   outside the working directory the agent reported. Instruction files are the ones an agent

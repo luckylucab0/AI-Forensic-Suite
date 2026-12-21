@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-003
 pack: anti_forensics
 title: An agent's own state was purged with its purge command
 severity: critical
+claim: action
 description: >
   A command line runs an agent's own command for removing its stored state for a project.
   Claude Code spells this claude project purge, which the vendor documents as removing that

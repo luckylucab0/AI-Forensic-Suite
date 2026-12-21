@@ -1,7 +1,8 @@
 id: AFX-SENSITIVEPATHS-003
 pack: sensitive_paths
-title: The agent read a browser profile, a keychain or a password store
+title: A file read or a command named a browser profile, a keychain or a password store
 severity: critical
+claim: action
 description: >
   A file read or a command names a browser profile database, an operating system keychain or
   credential store, or the data directory of a password manager.

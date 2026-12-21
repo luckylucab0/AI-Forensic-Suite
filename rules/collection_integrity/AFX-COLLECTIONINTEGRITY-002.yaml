@@ -2,6 +2,7 @@ id: AFX-COLLECTIONINTEGRITY-002
 pack: collection_integrity
 title: An agent tidied its own data, and left the date it did it
 severity: info
+claim: conclusion
 description: >
   A file whose own name carries a date, written by an agent's cleanup rather than by a
   user. Material older than that date may be gone because the product removed it.

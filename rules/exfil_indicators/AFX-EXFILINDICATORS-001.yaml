@@ -2,6 +2,7 @@ id: AFX-EXFILINDICATORS-001
 pack: exfil_indicators
 title: A command posted local data to a paste or file sharing site
 severity: high
+claim: conclusion
 description: >
   A command sends data to a paste service, a transfer service or a webhook collector, or
   pipes a local file into such a request.

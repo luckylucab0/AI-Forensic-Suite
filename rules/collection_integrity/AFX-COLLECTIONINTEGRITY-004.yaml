@@ -2,6 +2,7 @@ id: AFX-COLLECTIONINTEGRITY-004
 pack: collection_integrity
 title: One folder was open in more than one agent product
 severity: low
+claim: conclusion
 description: >
   The same project folder appears in the per-workspace state of two or more different agent
   products. Whatever one product's transcripts say about that folder is not the whole of

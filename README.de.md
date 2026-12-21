@@ -37,8 +37,9 @@ Für ein Gerät und eine Benutzerin oder einen Benutzer:
   verschwunden sind
 - Was hat der Agent getan: gelesene und geschriebene Dateien, ausgeführte Befehle,
   Netzwerkziele, genutzte MCP-Server und Werkzeuge, gestartete Subagenten
-- Welche Daten haben das Gerät in Richtung eines Modellanbieters oder eines Dritten
-  verlassen
+- Welche Daten waren für einen Modellanbieter oder einen Dritten bestimmt, soweit lokale
+  Spuren das zeigen. Dass eine Übertragung stattfand und was sie vollständig enthielt,
+  belegt erst eine unabhängige Quelle wie ein Proxy- oder Firewall-Log
 - Wurden Schutzmechanismen umgangen: Berechtigungsmodi, automatisch zustimmende Hooks,
   überschriebene verwaltete Einstellungen
 - Wurden anti-forensische Schritte unternommen: verkürzte Aufbewahrung, unterdrückte
@@ -51,6 +52,17 @@ Für ein Gerät und eine Benutzerin oder einen Benutzer:
 
 Jede Antwort ist auf eine Quelldatei, einen Hash und eine Zeilen- oder Byte-Position
 zurückführbar und hält damit auch stand, wenn sie im Bericht angezweifelt wird.
+
+Jeder Regelfund sagt zudem, wie weit die Beweise ihn tragen:
+
+| Stufe | Bedeutung |
+| --- | --- |
+| Observed | Direkt im Artefakt nachgewiesen |
+| Inferred | Aus dem abgeleitet, was das Artefakt zeigt |
+| Corroborated | Durch eine unabhängige Quelle bestätigt, erfasst mit `afx corroborate` |
+
+Die dritte Stufe vergibt die Suite nie von selbst. Siehe
+[ARCHITECTURE.de.md](docs/ARCHITECTURE.de.md#evidenzstufen).
 
 ## Warum Zeit eine Rolle spielt
 

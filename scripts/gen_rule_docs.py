@@ -76,18 +76,19 @@ PACK_INTROS = {
     },
     "sensitive_paths": {
         "en": "Paths an agent read that hold credentials or the map to them. What makes a "
-        "read a finding is the destination: the contents went into a conversation with a "
-        "model provider and onto disk in a transcript.",
+        "read a finding is the destination: what an agent reads goes into its conversation "
+        "with a model provider and usually onto disk in a transcript.",
         "de": "Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin "
-        "enthalten. Was ein Lesen zum Fund macht, ist das Ziel: der Inhalt ging in eine "
-        "Konversation mit einem Modellanbieter und auf die Platte in ein Transkript.",
+        "enthalten. Was ein Lesen zum Fund macht, ist das Ziel: was ein Agent liest, geht in seine "
+        "Konversation mit einem Modellanbieter ein und meist auf die Platte in ein Transkript.",
     },
     "exfil_indicators": {
-        "en": "Data leaving the device. These rules report the shape of a transfer, not its "
-        "contents, so each one is a question about what was sent rather than an answer.",
-        "de": "Daten, die das Gerät verlassen. Diese Regeln melden die Form einer "
-        "Übertragung, nicht ihren Inhalt, jede ist also eine Frage danach, was gesendet "
-        "wurde, und keine Antwort.",
+        "en": "Commands and requests meant to send data off the device. These rules report the "
+        "shape of a transfer, not its contents and not that it arrived, so each one is a "
+        "question about what was sent rather than an answer.",
+        "de": "Befehle und Anfragen, die Daten vom Gerät wegsenden sollen. Diese Regeln "
+        "melden die Form einer Übertragung, nicht ihren Inhalt und nicht, dass sie ankam, "
+        "jede ist also eine Frage danach, was gesendet wurde, und keine Antwort.",
     },
     "permission_bypass": {
         "en": "Safety controls that were turned off rather than controls that failed. Both "
@@ -124,12 +125,13 @@ PACK_INTROS = {
         "Werkzeugoberfläche, deshalb zählt was er ist genauso wie was er getan hat.",
     },
     "third_party_endpoints": {
-        "en": "Where the conversation actually went. An endpoint override changes the answer "
-        "to which data left the device for a whole session, and nothing in a transcript "
-        "says which endpoint served it.",
-        "de": "Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die "
-        "Antwort darauf, welche Daten das Gerät verlassen haben, für eine ganze Sitzung, "
-        "und kein Transkript sagt, welcher Endpunkt sie bedient hat.",
+        "en": "Where the conversation was configured to go. An endpoint override changes the "
+        "likely destination for a whole session, and nothing in a transcript says which "
+        "endpoint served it. That data arrived there takes a source outside the case.",
+        "de": "Wohin die Konversation laut Konfiguration gehen sollte. Eine Endpunkt-Umleitung "
+        "ändert das wahrscheinliche Ziel für eine ganze Sitzung, und kein Transkript sagt, "
+        "welcher Endpunkt sie bedient hat. Dass Daten dort ankamen, belegt nur eine Quelle "
+        "ausserhalb des Falls.",
     },
     "data_volume": {
         "en": "Shape rather than content. These rules say where in a timeline to look "
@@ -209,6 +211,7 @@ def rule_section(rule, loc, lang):
         "| | |",
         "| --- | --- |",
         "| %s | %s |" % (loc["col_severity"], severity),
+        "| %s | `%s` (%s) |" % (loc["col_claim"], rule.claim, loc["claim_levels"][rule.claim]),
         "| %s | `%s` |" % (loc["col_pack"], rule.pack),
         "| %s | %s |" % (loc["col_agents"], code_list(rule.agents)),
         "| %s | %s |" % (loc["col_kinds"], code_list(rule.kinds)),

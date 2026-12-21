@@ -67,6 +67,10 @@ class Finding:
     session_id: str | None
     summary: str
     matched: dict[str, Any]
+    # observed or inferred, and the sentence saying why. Never corroborated: a scan only has
+    # the case to go on, and that level takes a source from outside it. ADR 0045.
+    evidence: str = "inferred"
+    evidence_reason: str = ""
     # The events themselves, so the outcome of a call can be looked up after the scan.
     members: tuple[EventView, ...] = field(default=(), repr=False, compare=False)
 
@@ -99,6 +103,10 @@ class ScanReport:
             out[finding.rule.severity] = out.get(finding.rule.severity, 0) + 1
         return out
 
+    def by_evidence(self) -> dict[str, int]:
+        found = [finding.evidence for finding in self.findings]
+        return {level: found.count(level) for level in ("observed", "inferred") if level in found}
+
     def summary(self) -> str:
         lines = [
             f"scan {self.run_id}",
@@ -109,6 +117,10 @@ class ScanReport:
         if counts:
             ordered = sorted(counts.items(), key=lambda item: SEVERITY_ORDER.get(item[0], 9))
             lines.append("  by severity: " + ", ".join(f"{name} {n}" for name, n in ordered))
+            lines.append(
+                "  by evidence: "
+                + ", ".join(f"{name} {n}" for name, n in self.by_evidence().items())
+            )
         if self.silent:
             lines.append(
                 f"  {len(self.silent)} rule(s) ran and matched nothing, which is what makes "
@@ -263,7 +275,8 @@ _OUTCOME_WORDS = {
 
 
 def _with_outcomes(case: Case, findings: list[Finding]) -> list[Finding]:
-    """Say on each finding over a tool call whether the call is only an attempt.
+    """Say on each finding over a tool call whether the call is only an attempt, and rate
+    every finding's evidence.
 
     The rules match what the agent asked for. A command the user refused is in the
     transcript exactly like one that ran, so a finding that said "ran" for both would be
@@ -275,8 +288,6 @@ def _with_outcomes(case: Case, findings: list[Finding]) -> list[Finding]:
         for event in finding.members
         if event.kind != "tool.result" and event.payload.get("tool_use_id") is not None
     }
-    if not members:
-        return findings
     known = outcomes(
         case,
         (
@@ -291,7 +302,9 @@ def _with_outcomes(case: Case, findings: list[Finding]) -> list[Finding]:
         ),
     )
     out = []
-    for finding in findings:
+    for unrated in findings:
+        level, reason = _evidence(unrated, known)
+        finding = replace(unrated, evidence=level, evidence_reason=reason)
         found = [known[e.event_id]["outcome"] for e in finding.members if e.event_id in known]
         if not found:
             out.append(finding)
@@ -310,6 +323,61 @@ def _with_outcomes(case: Case, findings: list[Finding]) -> list[Finding]:
             )
         )
     return out
+
+
+# Kinds that record something being done. Without a result beside it, such a record shows
+# that the thing was asked for, typed or proposed, and not that it happened.
+_ACTION_KINDS = frozenset(
+    {
+        "command.exec",
+        "file.read",
+        "file.write",
+        "mcp.call",
+        "network.request",
+        "prompt.history",
+        "tool.call",
+    }
+)
+
+
+def _evidence(finding: Finding, known: dict[str, dict[str, Any]]) -> tuple[str, str]:
+    """The evidence level of a finding, and why, from what its rule's title asserts."""
+    claim = finding.rule.claim
+    if claim == "record":
+        return "observed", "The artifact itself contains what the title says."
+    if claim == "conclusion":
+        return (
+            "inferred",
+            "The artifact contains what matched. What the title says is concluded from that and "
+            "is not itself recorded.",
+        )
+    unshown = sum(not _shown_to_have_happened(event, known) for event in finding.members)
+    if not unshown:
+        return "observed", "The artifact records this, and a result where it is an action."
+    return (
+        "inferred",
+        f"For {unshown} of {len(finding.members)} event(s) the artifact does not show that the "
+        "action was carried out: no single successful result is recorded, or the record's "
+        "format is not mapped.",
+    )
+
+
+def _shown_to_have_happened(event: EventView, known: dict[str, dict[str, Any]]) -> bool:
+    if unmapped(event):
+        return False
+    paired = known.get(event.event_id)
+    if paired is not None and paired["outcome"] != "no_result":
+        return bool(paired["outcome"] == "completed")
+    if paired is None and event.kind not in _ACTION_KINDS:
+        return True
+    # Some stores write the exit code onto the command itself instead of a separate result.
+    commands = event.payload.get("commands")
+    codes = [
+        entry.get("exit_code")
+        for entry in (commands if isinstance(commands, list) else [])
+        if isinstance(entry, dict)
+    ]
+    return bool(codes) and all(code == 0 for code in codes)
 
 
 def _group_value(event: EventView, name: str) -> Any:
@@ -522,8 +590,9 @@ def _store(case: Case, report: ScanReport, rules: Sequence[Rule]) -> None:
                 """
                 INSERT INTO findings (
                     finding_id, rule_id, pack, severity, title, ts_utc, agent, user_id,
-                    session_id, summary, matched, event_count, rule_sha256, scanned_utc
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    session_id, summary, matched, event_count, rule_sha256, scanned_utc,
+                    evidence, evidence_reason
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(finding_id) DO NOTHING
                 """,
                 (
@@ -541,6 +610,8 @@ def _store(case: Case, report: ScanReport, rules: Sequence[Rule]) -> None:
                     len(finding.event_ids),
                     finding.rule.sha256,
                     scanned,
+                    finding.evidence,
+                    finding.evidence_reason,
                 ),
             )
             for event_id in finding.event_ids:

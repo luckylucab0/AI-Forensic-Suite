@@ -47,6 +47,11 @@ rules:
   col_id: Id
   col_title: Title
   col_severity: Severity
+  col_claim: Title claims
+  claim_levels:
+    record: findings are observed
+    action: observed with a recorded result, otherwise inferred
+    conclusion: findings are inferred
   col_agents: Agents
   col_kinds: Event kinds
   col_tags: Tags

@@ -696,7 +696,7 @@ const state = { projects: [], current: null, cache: {}, normCache: {}, view: 'se
   // The chips the redesigned views own: which severities and packs the findings view
   // is narrowed to, whether the timeline is showing only the rows a rule fired on, and
   // whether the agent chips are expanded past the handful that fit.
-  findSev: 'all', findPack: 'all', timelineFindingsOnly: false, showAllAgents: false,
+  findSev: 'all', findPack: 'all', findEv: 'all', timelineFindingsOnly: false, showAllAgents: false,
   // Whether the secret scan shows a match or masks its middle. Masked by default: this
   // view gets screenshotted into reports, and a live credential in a report is a second
   // incident. Triage marks live here and nowhere else — the case is opened read-only and
@@ -1456,7 +1456,7 @@ function resetData(){
   state.winZone='utc'; state.winKeepUndated=true; state.winWithFs=false;
   state.winEverywhere=true; state.winOfficeHours=false;
   state.picked={}; state.secTriage={}; state.secReveal=false;
-  state.findSev='all'; state.findPack='all'; state.timelineFindingsOnly=false;
+  state.findSev='all'; state.findPack='all'; state.findEv='all'; state.timelineFindingsOnly=false;
   state.showAllAgents=false;
   setCaseBar(null);
   renderSidebar();
@@ -2566,7 +2566,7 @@ function drawTimelineEvidence(row){
       children.push(evQuote(sevClass(finding.severity)===''?'calm':(sevClass(finding.severity)==='warn'?'soft':''),[
         el('span',{class:'h',text:finding.rule_id+' · '+finding.title}),
         el('span',{class:'ev-prose',text:finding.summary||''}),
-        el('span',{class:'ev-label',text:finding.pack+' · '+finding.severity}),
+        el('span',{class:'ev-label',text:finding.pack+' · '+finding.severity+' · '+(finding.evidence||'not rated')}),
       ]));
     }
     sections.push(evSec(children));
@@ -2577,8 +2577,21 @@ function drawTimelineEvidence(row){
 }
 
 // ---------- the Findings view ----------
+// How far the evidence carries a finding. A different question from its severity, so it is
+// never drawn in a severity colour.
+const EVIDENCE_LEVELS={
+  observed:'The artifact itself shows what this finding says.',
+  inferred:'Concluded from what the artifact shows. The artifact alone does not prove it.',
+  corroborated:'An examiner recorded an independent source that confirms it.',
+};
+function evidencePill(level){
+  const p=pill(level||'not rated',level==='corroborated'?'ok':'');
+  p.title=EVIDENCE_LEVELS[level]||'This case holds no evidence level for this finding.';
+  return p;
+}
 const FINDING_COLS=[
   col('sev','Sev',80),
+  col('evidence','Evidence',96),
   col('rule','Rule',170),
   col('pack','Pack',130),
   col('title','Title'),
@@ -2622,21 +2635,32 @@ function renderFindingsPanel(){
   }
   setViewNote('Each finding names its rule, the pack the rule came from, what matched and '
     +'the events it rests on. A finding an analyst cannot open the evidence for is an '
-    +'opinion, so every row here links to its events.');
+    +'opinion, so every row here links to its events. <b>Observed</b>: the artifact shows it. '
+    +'<b>Inferred</b>: concluded from the artifact, not proven by it. <b>Corroborated</b>: an '
+    +'examiner recorded an independent source.');
 
   const all=data.findings||[];
   const bySev={};
   const byPack={};
+  const byEv={};
+  const showAll=()=>{state.findSev='all';state.findPack='all';state.findEv='all';renderFindingsPanel();};
   for(const f of all){
+    byEv[f.evidence]=(byEv[f.evidence]||0)+1;
     bySev[f.severity]=(bySev[f.severity]||0)+1;
     byPack[f.pack]=(byPack[f.pack]||0)+1;
   }
-  const chips=[chip('all',state.findSev==='all'||!state.findSev,
-    ()=>{state.findSev='all';state.findPack='all';renderFindingsPanel();},all.length)];
+  const chips=[chip('all',state.findSev==='all'||!state.findSev,showAll,all.length)];
   for(const sev of ['critical','high','medium','low','info']){
     if(!bySev[sev]) continue;
     chips.push(chip(sev,state.findSev===sev,
       ()=>{state.findSev=sev;renderFindingsPanel();},bySev[sev]));
+  }
+  chips.push(el('div',{class:'chip-gap'}));
+  for(const level of Object.keys(EVIDENCE_LEVELS)){
+    if(!byEv[level]) continue;
+    chips.push(chip(level,state.findEv===level,
+      ()=>{state.findEv=state.findEv===level?'all':level;renderFindingsPanel();},byEv[level],
+      EVIDENCE_LEVELS[level]));
   }
   chips.push(el('div',{class:'chip-gap'}));
   for(const pack of Object.keys(byPack).sort()){
@@ -2646,9 +2670,9 @@ function renderFindingsPanel(){
   setChips(chips);
 
   const rows=all.filter(f=>(!state.findSev||state.findSev==='all'||f.severity===state.findSev)
-    &&(!state.findPack||state.findPack==='all'||f.pack===state.findPack));
-  setHideNote(all.length-rows.length,'a severity or pack chip is set',
-    ()=>{state.findSev='all';state.findPack='all';renderFindingsPanel();});
+    &&(!state.findPack||state.findPack==='all'||f.pack===state.findPack)
+    &&(!state.findEv||state.findEv==='all'||f.evidence===state.findEv));
+  setHideNote(all.length-rows.length,'a severity, evidence or pack chip is set',showAll);
 
   if(data.error) body.appendChild(el('div',{class:'notice',text:'The findings could not be read: '+data.error}));
   if(!all.length){
@@ -2669,6 +2693,7 @@ function renderFindingsPanel(){
     const cls=sevClass(finding.severity);
     body.appendChild(dataRow(FINDING_COLS,{
       sev:pill(finding.severity,cls),
+      evidence:evidencePill(finding.evidence),
       rule:mono(finding.rule_id),
       pack:quiet(finding.pack),
       title:cls==='bad'?el('b',{text:finding.title}):finding.title,
@@ -2696,10 +2721,18 @@ function drawFindingEvidence(finding){
   const sections=[evSec([
     el('div',{style:'display:flex;gap:6px;flex-wrap:wrap'},[
       pill(finding.severity,sevClass(finding.severity)),
+      evidencePill(finding.evidence),
       pill('pack '+finding.pack),
     ]),
     evProse(esc(finding.summary||'This rule recorded no summary.')),
   ])];
+  sections.push(evSec([
+    evLabel('Evidence level'),
+    ...(finding.corroborations||[]).map(c=>evStack('Confirmed by, recorded '+fmtStamp(c.recorded_utc),c.source)),
+    evProse(esc((finding.corroborations||[]).length
+      ?'From the artifact alone: '+(finding.evidence_reason||'')
+      :finding.evidence_reason||'This case holds no evidence level for this finding.')),
+  ]));
   sections.push(evSec([
     evLabel('What matched'),
     evCode(matchedText(finding.matched)||'(the rule recorded no match text)'),
@@ -2711,6 +2744,7 @@ function drawFindingEvidence(finding){
     evKV('Agent',finding.agent||'not recorded'),
     evKV('Session',shortId(finding.session_id,12)||'none'),
     evKV('Event time',finding.ts_utc?fmtStamp(finding.ts_utc):'no timestamp'),
+    evStack('Finding',finding.finding_id),
     evStack('Rule SHA-256',finding.rule_sha256),
     evProse('The rule hash is what lets somebody else run the same rule and say whether '
       +'they got the same finding.'),
@@ -4186,7 +4220,7 @@ function drawSessionEvidenceFor(ev){
         children.push(evQuote(sevClass(finding.severity)==='warn'?'soft':'',[
           el('span',{class:'h',text:finding.rule_id+' · '+finding.title}),
           el('span',{class:'ev-prose',text:finding.summary||''}),
-          el('span',{class:'ev-label',text:finding.pack+' · '+finding.severity}),
+          el('span',{class:'ev-label',text:finding.pack+' · '+finding.severity+' · '+(finding.evidence||'not rated')}),
         ]));
       }
       sections.push(evSec(children));

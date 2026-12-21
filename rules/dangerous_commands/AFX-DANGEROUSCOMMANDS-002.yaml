@@ -2,6 +2,7 @@ id: AFX-DANGEROUSCOMMANDS-002
 pack: dangerous_commands
 title: A command piped a download straight into a shell
 severity: high
+claim: action
 description: >
   The agent fetched something from the network and piped it into a shell or an interpreter
   in one command, the curl or wget into sh pattern and its PowerShell equivalent.

@@ -2,6 +2,7 @@ id: AFX-EXFILINDICATORS-003
 pack: exfil_indicators
 title: A command pushed to a git remote the agent had just added
 severity: medium
+claim: conclusion
 description: >
   Within one event the agent both added or set a git remote and pushed to it, or pushed to
   a remote whose URL carries an embedded credential.

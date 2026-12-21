@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-001
 pack: anti_forensics
 title: Transcript retention was lowered below the vendor default
 severity: high
+claim: record
 description: >
   A configuration snapshot sets the retention period for transcripts to fewer days than the
   vendor's default of 30. Claude Code spells this cleanupPeriodDays, and

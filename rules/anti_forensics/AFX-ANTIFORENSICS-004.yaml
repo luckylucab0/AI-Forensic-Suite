@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-004
 pack: anti_forensics
 title: A command removed an agent store, a transcript or a shell history
 severity: high
+claim: action
 description: >
   A shell command deletes or truncates a path that holds agent history or shell history:
   an agent's configuration directory, a transcript store, or one of the shell history files

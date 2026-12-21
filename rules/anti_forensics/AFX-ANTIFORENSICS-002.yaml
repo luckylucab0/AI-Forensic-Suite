@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-002
 pack: anti_forensics
 title: Prompt history recording was suppressed by an environment variable
 severity: high
+claim: conclusion
 description: >
   An environment variable that stops the agent writing its prompt history appears in a
   record. For Claude Code the variable is CLAUDE_CODE_SKIP_PROMPT_HISTORY.

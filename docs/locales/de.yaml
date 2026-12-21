@@ -49,6 +49,11 @@ rules:
   col_id: Kennung
   col_title: Titel
   col_severity: Schweregrad
+  col_claim: Aussage des Titels
+  claim_levels:
+    record: Funde sind Observed
+    action: Observed mit aufgezeichnetem Ergebnis, sonst Inferred
+    conclusion: Funde sind Inferred
   col_agents: Agenten
   col_kinds: Ereignisarten
   col_tags: Schlagworte

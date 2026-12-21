@@ -2,6 +2,7 @@ id: AFX-COLLECTIONINTEGRITY-003
 pack: collection_integrity
 title: A URL handler says an agent product was installed on this account
 severity: low
+claim: record
 description: >
   A URL protocol handler registered under the user's own class keys names an agent
   product's executable. The key is written by the installer and removed by no uninstaller,

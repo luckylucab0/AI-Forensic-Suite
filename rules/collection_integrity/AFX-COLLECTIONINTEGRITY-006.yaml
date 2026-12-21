@@ -2,6 +2,7 @@ id: AFX-COLLECTIONINTEGRITY-006
 pack: collection_integrity
 title: A head-to-head run left a copy of uncommitted work outside the repository
 severity: medium
+claim: conclusion
 description: >
   A collected file sits inside one product's head-to-head worktree tree, under
   ~/.qwen/arena/<session-id>/worktrees/<model-name>/. The vendor states that each competing

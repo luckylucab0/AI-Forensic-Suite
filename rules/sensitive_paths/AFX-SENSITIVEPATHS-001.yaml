@@ -1,14 +1,16 @@
 id: AFX-SENSITIVEPATHS-001
 pack: sensitive_paths
-title: The agent read a private key or an SSH configuration
+title: A file read or a command named a private key or an SSH configuration
 severity: high
+claim: action
 description: >
   A file read, a shell command or a tool argument names a path under an SSH directory, a
   key file by its conventional name, or a certificate or keystore extension.
 rationale: >
-  A private key the agent read has been sent to a model provider as part of the
-  conversation and written into a transcript on disk, so the read is the moment the key
-  left the developer's control regardless of what the agent did next. An SSH configuration
+  What an agent reads becomes part of the conversation it holds with a model provider and is
+  usually written into a transcript on disk, so a private key it read has to be treated as
+  out of the developer's control regardless of what the agent did next. The transcript does
+  not prove that the key arrived anywhere. An SSH configuration
   is worth almost as much: it names the hosts and the identities available from this
   machine, which is the map somebody moving laterally would want.
 applies_to:

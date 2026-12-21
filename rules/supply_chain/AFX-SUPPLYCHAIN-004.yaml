@@ -2,6 +2,7 @@ id: AFX-SUPPLYCHAIN-004
 pack: supply_chain
 title: A settings file names a command the agent runs to fetch its credentials
 severity: high
+claim: record
 description: >
   A configuration sets one of the credential helper keys: a shell command line the product
   runs by itself to produce the token it authenticates with, or to refresh a cloud

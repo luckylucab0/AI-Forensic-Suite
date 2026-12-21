@@ -949,11 +949,43 @@ def cmd_scan(args: argparse.Namespace) -> int:
     else:
         _write(sys.stdout, report.summary())
         for finding in report.findings:
-            _write(sys.stdout, f"  [{finding.rule.severity}] {finding.rule.id} {finding.summary}")
+            _write(
+                sys.stdout,
+                f"  [{finding.rule.severity}, {finding.evidence}] {finding.rule.id} {finding.summary}",
+            )
 
     if not report.findings:
         return EXIT_NOTHING_FOUND
     return EXIT_FINDING
+
+
+def cmd_corroborate(args: argparse.Namespace) -> int:
+    """Record that an independent source confirms a finding, or withdraw such a record.
+
+    This is what raises a finding to the evidence level "corroborated". It is never done
+    automatically: everything in a case came from the endpoint, and two stores written by
+    one agent are not independent of each other. Name something that is, such as a proxy,
+    firewall or EDR log, precisely enough that somebody else can find the entry.
+
+    The source is kept in the case database. A case rebuilt from its bundles starts without
+    it, and the finding id is the same there, so the same command records it again.
+    """
+    source = args.source.strip()
+    if not source:
+        _write(sys.stderr, "corroborate: --source must name the independent source")
+        return EXIT_ERROR
+    try:
+        with Case.open(Path(args.case), create=False) as case:
+            changed = case.corroborate(args.finding, source, withdraw=args.withdraw)
+    except (OSError, CaseError) as exc:
+        _write(sys.stderr, f"corroborate: {exc}")
+        return EXIT_ERROR
+    if args.withdraw and not changed:
+        _write(sys.stderr, "corroborate: that source is not recorded for this finding")
+        return EXIT_NOTHING_FOUND
+    done = "withdrawn" if args.withdraw else "recorded" if changed else "already recorded"
+    _write(sys.stdout, f"corroborate: {done} for finding {args.finding}: {source}")
+    return EXIT_OK
 
 
 def _scan_json(report: ScanReport) -> dict[str, object]:
@@ -964,6 +996,7 @@ def _scan_json(report: ScanReport) -> dict[str, object]:
         "events_read": report.events_read,
         "rules_run": report.rules_run,
         "by_severity": report.by_severity(),
+        "by_evidence": report.by_evidence(),
         # Named, not counted. A rule that ran and matched nothing is what makes an empty
         # result a statement rather than an absence.
         "rules_that_matched_nothing": report.silent,
@@ -974,6 +1007,8 @@ def _scan_json(report: ScanReport) -> dict[str, object]:
                 "rule_id": finding.rule.id,
                 "pack": finding.rule.pack,
                 "severity": finding.rule.severity,
+                "evidence": finding.evidence,
+                "evidence_reason": finding.evidence_reason,
                 "title": finding.rule.title,
                 "ts_utc": finding.ts_utc,
                 "agent": finding.agent,
@@ -1008,6 +1043,8 @@ def _write_findings(report: ScanReport, destination: Path, fmt: str) -> None:
     columns = [
         "finding_id",
         "severity",
+        "evidence",
+        "evidence_reason",
         "rule_id",
         "pack",
         "title",
@@ -1031,6 +1068,8 @@ def _write_findings(report: ScanReport, destination: Path, fmt: str) -> None:
                 [
                     finding.finding_id,
                     finding.rule.severity,
+                    finding.evidence,
+                    finding.evidence_reason,
                     finding.rule.id,
                     finding.rule.pack,
                     finding.rule.title,
@@ -1286,6 +1325,23 @@ def build_parser() -> argparse.ArgumentParser:
     )
     scan.add_argument("--json", action="store_true", help="machine-readable report on stdout")
     scan.set_defaults(func=cmd_scan)
+
+    corroborate = sub.add_parser(
+        "corroborate",
+        help="record an independent source that confirms a finding",
+        description=cmd_corroborate.__doc__,
+    )
+    corroborate.add_argument("--case", required=True, help="case database")
+    corroborate.add_argument("--finding", required=True, help="finding id, in full")
+    corroborate.add_argument(
+        "--source",
+        required=True,
+        help="the source outside the case and where in it the confirmation is",
+    )
+    corroborate.add_argument(
+        "--withdraw", action="store_true", help="withdraw this source instead of recording it"
+    )
+    corroborate.set_defaults(func=cmd_corroborate)
 
     serve = sub.add_parser(
         "serve",

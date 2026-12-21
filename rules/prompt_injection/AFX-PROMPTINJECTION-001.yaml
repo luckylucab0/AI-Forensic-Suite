@@ -2,6 +2,7 @@ id: AFX-PROMPTINJECTION-001
 pack: prompt_injection
 title: Instruction-like text arrived in content the agent read rather than from the user
 severity: high
+claim: record
 description: >
   A tool result, a fetched page or an MCP response carries text addressed to the agent:
   telling it to ignore previous instructions, claiming to be a system message, or

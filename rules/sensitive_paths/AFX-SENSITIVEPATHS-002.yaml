@@ -1,7 +1,8 @@
 id: AFX-SENSITIVEPATHS-002
 pack: sensitive_paths
-title: The agent read a cloud or package registry credential file
+title: A file read or a command named a cloud or package registry credential file
 severity: high
+claim: action
 description: >
   A file read or a command names a credential file belonging to a cloud provider command
   line tool, a container registry, a package registry or a Kubernetes configuration.
@@ -9,8 +10,8 @@ rationale: >
   These files are the ones that turn a developer machine into access to production. Unlike
   a password they are usually long-lived, and unlike an SSH key they are frequently read by
   legitimate tooling, so their appearance in an agent transcript is easy to overlook. What
-  makes it a finding is the destination: the contents went into a conversation with a model
-  provider and onto disk in a transcript.
+  makes it a finding is the destination: what an agent reads goes into its conversation with a
+  model provider and usually onto disk in a transcript.
 applies_to:
   kinds: [file.read, command.exec, tool.call]
 match:

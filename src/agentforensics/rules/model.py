@@ -34,6 +34,9 @@ from agentforensics.rules.select import EventView
 SEVERITIES = ("info", "low", "medium", "high", "critical")
 Severity = Literal["info", "low", "medium", "high", "critical"]
 
+# What a rule's title asserts, which decides the evidence level of its findings. ADR 0045.
+Claim = Literal["record", "action", "conclusion"]
+
 # How much a severity weighs when a scan sorts its findings. Numbers rather than the list
 # order so that a future severity can be inserted without renumbering.
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
@@ -131,6 +134,7 @@ class Rule:
     condition: Condition
     path: Path
     sha256: str
+    claim: Claim = "conclusion"
     agents: tuple[str, ...] = ("any",)
     kinds: tuple[str, ...] = ("any",)
     tags: tuple[str, ...] = ()
@@ -303,6 +307,7 @@ def load_file(path: Path, pack: str | None = None, lang: str = "en") -> Rule:
         pack=declared,
         title=str(data["title"]),
         severity=cast(Severity, str(data["severity"])),
+        claim=cast(Claim, str(data.get("claim", "conclusion"))),
         description=prose(data["description"], "description"),
         rationale=prose(data["rationale"], "rationale"),
         condition=condition,

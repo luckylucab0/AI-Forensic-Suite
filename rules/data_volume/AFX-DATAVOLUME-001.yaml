@@ -2,6 +2,7 @@ id: AFX-DATAVOLUME-001
 pack: data_volume
 title: A session read many files in a short time
 severity: medium
+claim: action
 description: >
   Twenty or more file reads from one session inside ten minutes. The count is over reads
   the agent performed, not over files that exist, so a repository the agent walked once

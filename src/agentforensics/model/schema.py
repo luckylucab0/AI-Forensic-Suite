@@ -28,7 +28,8 @@ from __future__ import annotations
 # and a partly migrated case is worse than two honest ones.
 # 3 added bundles.integrity and bundles.supersedes, for the integrity check on import and
 # for keeping each evidence state of a re-imported tree.
-SCHEMA_VERSION = 3
+# 4 added findings.evidence, findings.evidence_reason and the corroborations table.
+SCHEMA_VERSION = 4
 
 # Kept as one statement per string so a migration can be expressed as a list of additions
 # and the whole schema can be applied to an empty file in one transaction.
@@ -255,7 +256,12 @@ SCHEMA: tuple[str, ...] = (
         matched      TEXT NOT NULL,
         event_count  INTEGER NOT NULL DEFAULT 1,
         rule_sha256  TEXT NOT NULL,
-        scanned_utc  TEXT NOT NULL
+        scanned_utc  TEXT NOT NULL,
+        -- observed: the artifact shows what the title says. inferred: it is concluded from
+        -- what the artifact shows. The third level, corroborated, is not stored here: it
+        -- follows from a row in corroborations.
+        evidence        TEXT NOT NULL,
+        evidence_reason TEXT NOT NULL
     )
     """,
     "CREATE INDEX IF NOT EXISTS findings_rule ON findings(rule_id)",
@@ -273,6 +279,18 @@ SCHEMA: tuple[str, ...] = (
     )
     """,
     "CREATE INDEX IF NOT EXISTS finding_events_event ON finding_events(event_id)",
+    """
+    -- An independent source an examiner checked a finding against, in their own words. Only
+    -- a person writes here, because everything in a case came from the endpoint. Withdrawn
+    -- rather than deleted, so that a level a report once quoted can still be explained.
+    CREATE TABLE IF NOT EXISTS corroborations (
+        corroboration_id INTEGER PRIMARY KEY,
+        finding_id       TEXT NOT NULL REFERENCES findings(finding_id),
+        source           TEXT NOT NULL,
+        recorded_utc     TEXT NOT NULL,
+        withdrawn_utc    TEXT
+    )
+    """,
     """
     -- Every rule that ran, whether or not it found anything. This is the table that makes
     -- an empty findings list mean something: without it, a case with no findings and a case

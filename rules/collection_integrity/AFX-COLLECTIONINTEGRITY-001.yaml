@@ -25,6 +25,7 @@ id: AFX-COLLECTIONINTEGRITY-001
 pack: collection_integrity
 title: An agent was configured to write somewhere else, or not at all
 severity: medium
+claim: action
 description: >
   A shell profile, or the environment an agent ran in, exports a variable the catalogue
   records as changing where that agent keeps its data, whether it keeps it, or what it

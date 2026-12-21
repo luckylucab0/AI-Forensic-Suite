@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-007
 pack: permission_bypass
 title: A configuration turned the sandbox off for every session
 severity: high
+claim: record
 description: >
   A configuration disables the sandbox the agent otherwise runs its commands in. Codex
   spells this sandbox_mode = danger-full-access, with a built-in permission profile of the

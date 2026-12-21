@@ -425,6 +425,34 @@ that record a case with no findings and a case nobody scanned look identical, an
 opposite conclusions. It is the same rule the collection side follows for a glob it declined
 to search.
 
+### Evidence levels
+
+Every finding carries a level that says how far the evidence supports its title. It is a
+separate question from severity.
+
+- **Observed**: the artifact itself shows it.
+- **Inferred**: concluded from what the artifact shows.
+- **Corroborated**: confirmed by a source independent of the endpoint's agent history.
+
+The first two are set by the scan from the rule's `claim`. `record` means the title is about
+what a record contains, so a match is observed. `action` means the title says something was
+done: that is observed only when every event the finding rests on has a single successful
+result (or an exit code of 0 on the command itself), and inferred for a refusal, an error, a
+missing or ambiguous result, a line from a shell history or a record in an unmapped format.
+`conclusion` means the title goes past what a local record can show, such as a transfer
+having arrived, so the finding is always inferred. A rule without a `claim` counts as
+`conclusion`. The reason is stored beside the level.
+
+"Observed" is about the agent's own record. It does not say that the record is complete or
+that nobody edited it.
+
+The third level is only ever set by a person: `afx corroborate --case <db> --finding <id>
+--source "<which log, which entry>"`. Everything in a case came from the endpoint, and two
+stores one agent wrote are not independent, so the Conversations view does not raise a
+level. `--withdraw` takes a source back, and the row stays with the time it was withdrawn.
+The records live in the case database, so a case rebuilt from its bundles starts without
+them. See [ADR 0045](adr/0045-a-finding-says-how-far-its-evidence-carries-it.md).
+
 ### The viewer
 
 `viewer/index.html` is a single dependency-free file that renders sessions read-only. It

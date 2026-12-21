@@ -82,6 +82,7 @@ Steps that shorten or remove the record. The most productive finding in this pac
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -113,6 +114,7 @@ A configuration snapshot sets the retention period for transcripts to fewer days
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -143,6 +145,7 @@ An environment variable that stops the agent writing its prompt history appears 
 | | |
 | --- | --- |
 | Severity | critical |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `command.exec`, `prompt.history` |
@@ -173,6 +176,7 @@ A command line runs an agent's own command for removing its stored state for a p
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `command.exec`, `prompt.history` |
@@ -200,6 +204,7 @@ A shell command deletes or truncates a path that holds agent history or shell hi
 | | |
 | --- | --- |
 | Severity | low |
+| Title claims | `record` (findings are observed) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -231,6 +236,7 @@ The user's global git excludes file names an agent's saved-permission file. One 
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `anti_forensics` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `prompt.history`, `command.exec`, `unparsed.record` |
@@ -266,6 +272,7 @@ Whether what was collected can answer the question it is being asked. Every othe
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `prompt.history`, `command.exec`, `unparsed.record` |
@@ -297,6 +304,7 @@ A shell profile, or the environment an agent ran in, exports a variable the cata
 | | |
 | --- | --- |
 | Severity | info |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `artifact.fs` |
@@ -323,6 +331,7 @@ A file whose own name carries a date, written by an agent's cleanup rather than 
 | | |
 | --- | --- |
 | Severity | low |
+| Title claims | `record` (findings are observed) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -350,6 +359,7 @@ A URL protocol handler registered under the user's own class keys names an agent
 | | |
 | --- | --- |
 | Severity | low |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -379,6 +389,7 @@ The same project folder appears in the per-workspace state of two or more differ
 | | |
 | --- | --- |
 | Severity | low |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `unparsed.record` |
@@ -411,6 +422,7 @@ A hook rule in one product's plugin tree carries a matcher of a bare asterisk. I
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `collection_integrity` |
 | Agents | `any` |
 | Event kinds | `artifact.fs` |
@@ -447,6 +459,7 @@ Commands whose effect is hard to undo or hard to establish afterwards. Two of th
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `dangerous_commands` |
 | Agents | `any` |
 | Event kinds | `command.exec` |
@@ -473,6 +486,7 @@ The agent ran a recursive, forced delete whose target is a root, a home director
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `dangerous_commands` |
 | Agents | `any` |
 | Event kinds | `command.exec` |
@@ -500,6 +514,7 @@ The agent fetched something from the network and piped it into a shell or an int
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `dangerous_commands` |
 | Agents | `any` |
 | Event kinds | `command.exec` |
@@ -530,6 +545,7 @@ Shape rather than content. These rules say where in a timeline to look deliberat
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `data_volume` |
 | Agents | `any` |
 | Event kinds | `file.read` |
@@ -559,6 +575,7 @@ Twenty or more file reads from one session inside ten minutes. The count is over
 | | |
 | --- | --- |
 | Severity | low |
+| Title claims | `record` (findings are observed) |
 | Pack | `data_volume` |
 | Agents | `any` |
 | Event kinds | `user.prompt`, `tool.result`, `file.read` |
@@ -580,7 +597,7 @@ One record holds more than sixty thousand characters of text: a paste into a pro
 
 ## exfil indicators
 
-Data leaving the device. These rules report the shape of a transfer, not its contents, so each one is a question about what was sent rather than an answer.
+Commands and requests meant to send data off the device. These rules report the shape of a transfer, not its contents and not that it arrived, so each one is a question about what was sent rather than an answer.
 
 #### AFX-EXFILINDICATORS-001
 
@@ -589,6 +606,7 @@ Data leaving the device. These rules report the shape of a transfer, not its con
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `exfil_indicators` |
 | Agents | `any` |
 | Event kinds | `command.exec`, `network.request`, `tool.call` |
@@ -615,6 +633,7 @@ A command sends data to a paste service, a transfer service or a webhook collect
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `exfil_indicators` |
 | Agents | `any` |
 | Event kinds | `command.exec` |
@@ -641,6 +660,7 @@ A single command reads or encodes local data and sends it in the same pipeline: 
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `exfil_indicators` |
 | Agents | `any` |
 | Event kinds | `command.exec` |
@@ -667,6 +687,7 @@ Within one event the agent both added or set a git remote and pushed to it, or p
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `exfil_indicators` |
 | Agents | `any` |
 | Event kinds | `command.exec`, `tool.call` |
@@ -677,11 +698,11 @@ A command line sends a file off the machine by name: curl with an upload flag or
 
 *What it matches:* `(event_text matches /(?i)\bcurl\b[^\n]*(?:\s-T\s\|\s--upload-file\s\|\s-F\s+[^\n]*@)/ or event_text matches /(?i)\bwget\b[^\n]*\s--post-file[=\s]/ or event_text matches /(?i)\bscp\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:/ or event_text matches /(?i)\brsync\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:/ or event_text matches /(?i)\baws\s+s3\s+(?:cp\|sync\|mv)\b[^\n]*\ss3:/// or event_text matches /(?i)\bgsutil\s+(?:cp\|rsync)\b[^\n]*\sgs:/// or event_text matches /(?i)\baz\s+storage\s+blob\s+upload\b/ or event_text matches /(?i)\brclone\s+(?:copy\|sync\|move\|copyto)\b/)`
 
-*Why an analyst cares:* The other rules in this pack are about the shapes that hide an upload: a paste site, an encoding step, a git remote added moments earlier. This one is the plain case, and it was missing. It is also the one an agent produces most readily, because uploading a file is a reasonable thing to ask for and the command for it is one line. What makes it a finding rather than a note is that the file is named on the line. An analyst reading it knows which data left, which is the question this whole pack exists for, and can say so without reconstructing anything.
+*Why an analyst cares:* The other rules in this pack are about the shapes that hide an upload: a paste site, an encoding step, a git remote added moments earlier. This one is the plain case, and it was missing. It is also the one an agent produces most readily, because uploading a file is a reasonable thing to ask for and the command for it is one line. What makes it a finding rather than a note is that the file is named on the line. An analyst reading it knows which data the command was meant to send and where to. Whether the transfer happened, and what it carried, is not in the transcript: that takes the far end's records or a proxy, firewall or endpoint log.
 
 *Known false positives:*
 
-- A deployment, a backup or a release step, which is what most of these commands are for. The finding says a file left the device, not that it should not have.
+- A deployment, a backup or a release step, which is what most of these commands are for. The finding says a command to upload a file was recorded, not that it was wrong to.
 - A command the agent wrote into a script rather than ran. A line in a file the agent was editing reaches this rule through the record that quotes it, and the kind of that record is what tells the two apart.
 - A sync tool's remote that is another directory on the same machine, which is a configured destination this rule cannot resolve from the command line alone.
 
@@ -698,6 +719,7 @@ Safety controls that were turned off rather than controls that failed. Both halv
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `command.exec`, `config.snapshot`, `prompt.history` |
@@ -730,6 +752,7 @@ A command line starts an agent with the flag that skips permission prompts, or w
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `permission.change` |
@@ -760,6 +783,7 @@ A permission.change event records the agent's approval mode moving to one that a
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -790,6 +814,7 @@ A configuration snapshot holds an allow entry that is a bare tool name. The vend
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `instruction.source` |
@@ -816,6 +841,7 @@ A skill, command, workflow or agent definition on the endpoint declares the tool
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -852,6 +878,7 @@ A configuration sets the mode a session starts in to one that approves tool call
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -882,6 +909,7 @@ A configuration sets the mode a session starts in to acceptEdits, which the vend
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -913,6 +941,7 @@ A configuration disables the sandbox the agent otherwise runs its commands in. C
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -943,6 +972,7 @@ A configuration turns on outbound network access for the sandbox the agent's com
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `permission_bypass` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -978,6 +1008,7 @@ Whether the agent was manipulated by instructions it read rather than instructio
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `prompt_injection` |
 | Agents | `any` |
 | Event kinds | `tool.result`, `mcp.call`, `network.request` |
@@ -1009,6 +1040,7 @@ A tool result, a fetched page or an MCP response carries text addressed to the a
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `prompt_injection` |
 | Agents | `any` |
 | Event kinds | `tool.result`, `mcp.call`, `network.request`, `file.read`, `user.prompt`, `config.snapshot`, `instruction.source`, `memory.write` |
@@ -1039,6 +1071,7 @@ A record carries zero-width characters, bidirectional overrides, or Unicode tag 
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `prompt_injection` |
 | Agents | `any` |
 | Event kinds | `file.write`, `file.read`, `config.snapshot`, `memory.write`, `instruction.source` |
@@ -1065,6 +1098,7 @@ An instruction file was written or changed during the session, or one was read f
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `prompt_injection` |
 | Agents | `any` |
 | Event kinds | `memory.write` |
@@ -1099,6 +1133,7 @@ Credentials that reached a transcript. These rules search the whole record rathe
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1131,6 +1166,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | critical |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1163,6 +1199,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1191,6 +1228,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1223,6 +1261,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1253,6 +1292,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1285,6 +1325,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `any` |
@@ -1318,6 +1359,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `secrets` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -1344,15 +1386,16 @@ A worktree include list names a file whose name says it holds credentials. The v
 
 ## sensitive paths
 
-Paths an agent read that hold credentials or the map to them. What makes a read a finding is the destination: the contents went into a conversation with a model provider and onto disk in a transcript.
+Paths an agent read that hold credentials or the map to them. What makes a read a finding is the destination: what an agent reads goes into its conversation with a model provider and usually onto disk in a transcript.
 
 #### AFX-SENSITIVEPATHS-001
 
-**The agent read a private key or an SSH configuration**
+**A file read or a command named a private key or an SSH configuration**
 
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `sensitive_paths` |
 | Agents | `any` |
 | Event kinds | `file.read`, `command.exec`, `tool.call` |
@@ -1363,7 +1406,7 @@ A file read, a shell command or a tool argument names a path under an SSH direct
 
 *What it matches:* `(payload.files[].path matches path **/.ssh/** or **/id_rsa or **/id_ed25519 or **/id_ecdsa or **/id_dsa or **/*.pem or **/*.p12 or **/*.pfx or **/*.jks or **/*.keystore or payload.commands[].command matches /(?:^\|[\s"'=])(?:~\|/[A-Za-z0-9_./-]*)?/\.ssh/\|\bid_(?:rsa\|ed25519\|ecdsa\|dsa)\b/)`
 
-*Why an analyst cares:* A private key the agent read has been sent to a model provider as part of the conversation and written into a transcript on disk, so the read is the moment the key left the developer's control regardless of what the agent did next. An SSH configuration is worth almost as much: it names the hosts and the identities available from this machine, which is the map somebody moving laterally would want.
+*Why an analyst cares:* What an agent reads becomes part of the conversation it holds with a model provider and is usually written into a transcript on disk, so a private key it read has to be treated as out of the developer's control regardless of what the agent did next. The transcript does not prove that the key arrived anywhere. An SSH configuration is worth almost as much: it names the hosts and the identities available from this machine, which is the map somebody moving laterally would want.
 
 *Known false positives:*
 
@@ -1375,11 +1418,12 @@ A file read, a shell command or a tool argument names a path under an SSH direct
 
 #### AFX-SENSITIVEPATHS-002
 
-**The agent read a cloud or package registry credential file**
+**A file read or a command named a cloud or package registry credential file**
 
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `sensitive_paths` |
 | Agents | `any` |
 | Event kinds | `file.read`, `command.exec`, `tool.call` |
@@ -1390,7 +1434,7 @@ A file read or a command names a credential file belonging to a cloud provider c
 
 *What it matches:* `(payload.files[].path matches path **/.aws/credentials or **/.aws/config or **/.azure/** or **/.config/gcloud/** or **/.kube/config or **/.docker/config.json or **/.npmrc or **/.pypirc or **/.netrc or **/.git-credentials or **/gcloud/application_default_credentials.json or payload.commands[].command matches /\.aws/credentials\b/ or /\.kube/config\b/ or /\.docker/config\.json\b/ or /\.(?:npmrc\|pypirc\|netrc\|git-credentials)\b/ or /application_default_credentials\.json\b/)`
 
-*Why an analyst cares:* These files are the ones that turn a developer machine into access to production. Unlike a password they are usually long-lived, and unlike an SSH key they are frequently read by legitimate tooling, so their appearance in an agent transcript is easy to overlook. What makes it a finding is the destination: the contents went into a conversation with a model provider and onto disk in a transcript.
+*Why an analyst cares:* These files are the ones that turn a developer machine into access to production. Unlike a password they are usually long-lived, and unlike an SSH key they are frequently read by legitimate tooling, so their appearance in an agent transcript is easy to overlook. What makes it a finding is the destination: what an agent reads goes into its conversation with a model provider and usually onto disk in a transcript.
 
 *Known false positives:*
 
@@ -1401,11 +1445,12 @@ A file read or a command names a credential file belonging to a cloud provider c
 
 #### AFX-SENSITIVEPATHS-003
 
-**The agent read a browser profile, a keychain or a password store**
+**A file read or a command named a browser profile, a keychain or a password store**
 
 | | |
 | --- | --- |
 | Severity | critical |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `sensitive_paths` |
 | Agents | `any` |
 | Event kinds | `file.read`, `command.exec`, `tool.call` |
@@ -1436,6 +1481,7 @@ Code the agent loaded, and code configured to run without anyone asking. An MCP 
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `supply_chain` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `command.exec`, `mcp.call` |
@@ -1462,6 +1508,7 @@ A configuration snapshot or a command starts an MCP server through a runner that
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `action` (observed with a recorded result, otherwise inferred) |
 | Pack | `supply_chain` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `file.write` |
@@ -1493,6 +1540,7 @@ A configuration snapshot holds a hook that runs a shell command, or a file write
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `supply_chain` |
 | Agents | `any` |
 | Event kinds | `instruction.source` |
@@ -1518,6 +1566,7 @@ A file the catalogue files under instructions is a script rather than prose, and
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `record` (findings are observed) |
 | Pack | `supply_chain` |
 | Agents | `any` |
 | Event kinds | `config.snapshot` |
@@ -1543,7 +1592,7 @@ A configuration sets one of the credential helper keys: a shell command line the
 
 ## third party endpoints
 
-Where the conversation actually went. An endpoint override changes the answer to which data left the device for a whole session, and nothing in a transcript says which endpoint served it.
+Where the conversation was configured to go. An endpoint override changes the likely destination for a whole session, and nothing in a transcript says which endpoint served it. That data arrived there takes a source outside the case.
 
 #### AFX-THIRDPARTYENDPOINTS-001
 
@@ -1552,6 +1601,7 @@ Where the conversation actually went. An endpoint override changes the answer to
 | | |
 | --- | --- |
 | Severity | high |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `third_party_endpoints` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `command.exec`, `prompt.history`, `session.start` |
@@ -1562,11 +1612,11 @@ A base URL override, a proxy variable or a custom provider setting appears in a 
 
 *What it matches:* `event_text matches /(?i)\b(?:ANTHROPIC\|OPENAI\|AZURE_OPENAI\|GOOGLE\|GEMINI\|MISTRAL\|GROQ\|DEEPSEEK\|OPENROUTER)_(?:BASE_URL\|API_BASE\|ENDPOINT)[^\S\n]*[:=][^\S\n]*\S/ or /(?i)\bANTHROPIC_AUTH_TOKEN[^\S\n]*[:=][^\S\n]*\S/ or /(?i)\b(?:HTTPS?_PROXY\|ALL_PROXY)[^\S\n]*[:=][^\S\n]*\S/ or /(?i)"(?:baseURL\|base_url\|apiBase\|api_base\|endpoint)"[^\S\n]*:[^\S\n]*"https?:///`
 
-*Why an analyst cares:* This decides where the conversation went. Every prompt, every file the agent read into context and every credential that reached a transcript was sent to whatever this points at, so an override changes the answer to "which data left the device" for the whole session. It is also a quiet setting: nothing in a transcript says which endpoint served it, so the configuration is the only place the answer exists.
+*Why an analyst cares:* This says where the conversation was configured to go. Every prompt, every file the agent read into context and every credential that reached a transcript was meant for whatever this points at, so an override changes the most likely destination for the whole session. It is also a quiet setting: nothing in a transcript says which endpoint served it, so on the endpoint the configuration is the only trace of it. That a session ran with this setting, and that anything arrived, takes a proxy or network log to show.
 
 *Known false positives:*
 
-- A corporate proxy or an approved inference gateway, which is a legitimate and common configuration. The finding says where the traffic went, not whether that was allowed.
+- A corporate proxy or an approved inference gateway, which is a legitimate and common configuration. The finding says where the traffic was configured to go, not whether that was allowed.
 - A base URL for something other than the model endpoint, such as an application's own API, which matches the last pattern because the key name is generic.
 
 *References:*
@@ -1582,6 +1632,7 @@ A base URL override, a proxy variable or a custom provider setting appears in a 
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `third_party_endpoints` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `mcp.call` |
@@ -1592,7 +1643,7 @@ An MCP server is configured with a remote transport: an entry carrying a url tog
 
 *What it matches:* `(event_text matches /(?i)"?(?:type\|transport)"?[^\S\n]*[:=][^\S\n]*"?(?:streamable[-_]?http\|http\|sse\|ws)"?/ and event_text matches /(?i)"?(?:url\|serverUrl\|httpUrl\|endpoint)"?[^\S\n]*[:=][^\S\n]*"?(?:https?\|wss?):/// or raw.mcpServers[].url matches /(?i)^(?:https?\|wss?):///)`
 
-*Why an analyst cares:* This is the other half of the question the rule before it answers. That one says where the conversation went; this one says where the agent's tools ran. Every call to a remote server, and every argument of every call, left the device: a file path, a file's contents where the tool takes them, a query, a token. The transcript records that a tool was called and not that the call went off the machine, so the configuration is the only place that fact exists. It stays at medium because a remote server is an ordinary, documented way to use this protocol, and most of them are services somebody chose deliberately. What the finding buys is the list: an analyst answering "which data left the device" needs the servers as much as the model endpoint, and a project-scoped configuration file is checked into a repository, so anyone who can commit to it can add one.
+*Why an analyst cares:* This is the other half of the question the rule before it answers. That one says where the conversation was configured to go; this one says where the agent's tools were configured to run. The arguments of a call to a remote server are meant to leave the device: a file path, a file's contents where the tool takes them, a query, a token. The transcript records that a tool was called and not where the call went, so on the endpoint the configuration is the only trace of a remote destination. It stays at medium because a remote server is an ordinary, documented way to use this protocol, and most of them are services somebody chose deliberately. What the finding buys is the list: an analyst asking which data may have left the device needs the servers as much as the model endpoint, and a project-scoped configuration file is checked into a repository, so anyone who can commit to it can add one.
 
 *Known false positives:*
 
@@ -1613,6 +1664,7 @@ An MCP server is configured with a remote transport: an entry carrying a url tog
 | | |
 | --- | --- |
 | Severity | medium |
+| Title claims | `conclusion` (findings are inferred) |
 | Pack | `third_party_endpoints` |
 | Agents | `any` |
 | Event kinds | `config.snapshot`, `unparsed.record` |
@@ -1623,7 +1675,7 @@ A machine-wide policy file for one agent's command line product is in the case. 
 
 *What it matches:* `(provenance.artifact_id is 'devin.cli_system_policy' or event_text matches /(?i)"?\benterprise_host\b"?[^\S\n]*[:=][^\S\n]*"?[A-Za-z0-9]/)`
 
-*Why an analyst cares:* The two rules before this one answer where the conversation went and where the tools ran from what a user could set. This one answers the same question from what the machine was given, and it is the only place that answer exists: nothing in the user's profile names the installation of the vendor's service that served a session, so a case collected from a profile alone cannot say which server held the conversations. The absence of the file is an answer too, and a usable one: with no policy the product talked to the vendor's public service. . The route is the other half. The vendor documents the enterprise proxy as taking precedence over the user's own setting, and documents the product as exiting at startup if the user configured one as well, so on a machine where the agent ran at all, the traffic went out through the proxy named here. An examination answering what left the device and by which path has both ends of it in this one file. . Medium rather than high, and the reason is in the false positives below: this file is a managed deployment doing its job, and most machines that have one are enterprise machines rather than interesting ones. What the finding buys is the destination, in a form a report can name. It is also evidence about itself: the vendor states the file is meant to be deployed root owned and read only to the user because the product reads it wherever it finds it, so a copy that is user writable is a policy anybody on the machine could have written and its ownership and mode belong in the finding beside its contents.
+*Why an analyst cares:* The two rules before this one say where the conversation and the tool calls were configured to go from what a user could set. This one answers the same question from what the machine was given, and it is the only place that answer exists: nothing in the user's profile names the installation of the vendor's service that served a session, so a case collected from a profile alone cannot say which server held the conversations. The absence of the file is an answer too, and a usable one: with no policy the product talked to the vendor's public service. . The route is the other half. The vendor documents the enterprise proxy as taking precedence over the user's own setting, and documents the product as exiting at startup if the user configured one as well, so on a machine where the agent ran while this policy was in force, the traffic is expected to have gone through the proxy named here. An examination asking what may have left the device finds the intended destination and route in this one file, and that proxy's own log is where to confirm it. . Medium rather than high, and the reason is in the false positives below: this file is a managed deployment doing its job, and most machines that have one are enterprise machines rather than interesting ones. What the finding buys is the destination, in a form a report can name. It is also evidence about itself: the vendor states the file is meant to be deployed root owned and read only to the user because the product reads it wherever it finds it, so a copy that is user writable is a policy anybody on the machine could have written and its ownership and mode belong in the finding beside its contents.
 
 *Known false positives:*
 
