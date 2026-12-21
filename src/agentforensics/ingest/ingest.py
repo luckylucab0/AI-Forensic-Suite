@@ -27,15 +27,16 @@ claimants are tried, and the case records that it happened.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from agentforensics.bundle import BundleError, verify_bundle
 from agentforensics.catalog import Catalogue
 from agentforensics.ingest.match import Matcher
 from agentforensics.ingest.native import NativeBundle
 from agentforensics.ingest.source import Source, SourceEntry
 from agentforensics.ingest.tree import CollectedTree
-from agentforensics.model import Case, Event, Provenance, is_uninterpreted
+from agentforensics.model import BundleRecord, Case, Event, Provenance, is_uninterpreted
 from agentforensics.parsers import ParseContext, for_artifact
 from agentforensics.parsers.sqlite_store import MISSING_LOG, journal
 
@@ -251,6 +252,7 @@ def ingest(
     *,
     kind: str | None = None,
     keys: Mapping[str, str] | None = None,
+    allow_unverified: bool = False,
 ) -> IngestReport:
     """Read one source into a case, and report what came of it.
 
@@ -258,6 +260,12 @@ def ingest(
     conversations in an encrypted container whose key is the vendor's rather than the
     user's, and this tool ships none: without a key those files are recorded as an
     encrypted store rather than read. See ADR 0029.
+
+    A native bundle is verified against its manifest before anything is written, and one
+    that fails is refused unless `allow_unverified` is set; then the case records that it
+    failed. A bundle whose collection id is already in the case with a different manifest
+    is refused outright: two evidence states cannot share one identity. A tree that changed
+    since its last import becomes a new bundle row that names the one it supersedes.
     """
     matcher = Matcher(catalogue)
     # The entries whose write-ahead log no pattern in the catalogue asks for. Computed once,
@@ -267,6 +275,29 @@ def ingest(
     unasked_for_logs = set(catalogue.databases_without_a_claimed_log())
     source = open_source(path, catalogue, kind, matcher)
     record = source.bundle()
+    integrity_failure: str | None = None
+    if isinstance(source, NativeBundle):
+        verified = verify_bundle(path)
+        if not verified.ok:
+            integrity_failure = verified.summary()
+            if not allow_unverified:
+                raise BundleError(
+                    f"{path} failed its integrity check ({integrity_failure}), so nothing "
+                    "was imported. Run `afx verify` for the details; pass --allow-unverified "
+                    "to import it anyway, which the case then records."
+                )
+        known = case.query(
+            "SELECT manifest_sha256 FROM bundles WHERE bundle_uuid = ?", [record.bundle_uuid]
+        )
+        if known and known[0]["manifest_sha256"] != record.manifest_sha256:
+            raise BundleError(
+                f"collection {record.bundle_uuid} is already in this case with a different "
+                "manifest. Two evidence states cannot share one collection id; import this "
+                "one into a separate case and compare them."
+            )
+        record = replace(record, integrity="failed" if integrity_failure else "verified")
+    else:
+        record = replace(record, integrity="none", supersedes=_superseded(case, source, record))
     # Only a native bundle carries them: no adapter over a plain tree can recover which
     # directories the user had open. Absent is passed on as absent.
     roots = tuple(getattr(source, "project_roots", ()) or ())
@@ -339,6 +370,16 @@ def ingest(
                 unparsed_records=read.unparsed_records,
             )
 
+        if integrity_failure:
+            case.add_gap(
+                record.bundle_uuid,
+                "integrity_check_failed",
+                integrity_failure,
+                "The bundle did not match its own manifest when it was imported, and the "
+                "analyst chose to import it anyway. Nothing read from it is verified.",
+            )
+            report.gaps += 1
+
         for gap in source.gaps():
             case.add_gap(record.bundle_uuid, gap.kind, gap.detail, gap.reason)
             report.gaps += 1
@@ -383,6 +424,19 @@ def ingest(
 
     case.set_meta("last_ingest", record.bundle_uuid)
     return report
+
+
+def _superseded(case: Case, source: Source, record: BundleRecord) -> str | None:
+    """The newest earlier state of the same tree, when this import is a different one."""
+    lineage = getattr(source, "lineage", None)
+    if not lineage:
+        return None
+    found = case.query(
+        "SELECT bundle_uuid FROM bundles WHERE (bundle_uuid = ? OR bundle_uuid LIKE ?) "
+        "   AND bundle_uuid != ? ORDER BY rowid DESC LIMIT 1",
+        [lineage, lineage + "-%", record.bundle_uuid],
+    )
+    return found[0]["bundle_uuid"] if found else None
 
 
 def _other_claimants(entry: SourceEntry, matcher: Matcher | None) -> list[str]:

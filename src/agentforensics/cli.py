@@ -320,7 +320,14 @@ def cmd_ingest(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     try:
-        report = ingest_source(case, source, catalogue, kind=args.kind, keys=keys)
+        report = ingest_source(
+            case,
+            source,
+            catalogue,
+            kind=args.kind,
+            keys=keys,
+            allow_unverified=args.allow_unverified,
+        )
     except (BundleError, OSError) as exc:
         _write(sys.stderr, f"ingest: {exc}")
         return EXIT_ERROR
@@ -1158,6 +1165,11 @@ def build_parser() -> argparse.ArgumentParser:
         "One product keeps its conversations in an encrypted container and the key is the "
         "product's, not the user's; this tool ships none. May be given more than once, "
         "and may also be set as AFX_KEY_<AGENT> in the environment.",
+    )
+    ingest.add_argument(
+        "--allow-unverified",
+        action="store_true",
+        help="import a bundle that fails its integrity check; the case records that it failed",
     )
     ingest.add_argument("--json", action="store_true", help="machine-readable report")
     ingest.set_defaults(func=cmd_ingest)

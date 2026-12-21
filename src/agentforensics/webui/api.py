@@ -36,6 +36,7 @@ from typing import Any
 
 from agentforensics import __version__
 from agentforensics.model import UNINTERPRETED_MARK, Case
+from agentforensics.model.results import SAME_SCOPE_RESULT, outcomes
 from agentforensics.model.schema import SCHEMA_VERSION
 from agentforensics.timeline import Filters, record, rows, summarise
 from agentforensics.timeline import write as write_timeline
@@ -537,15 +538,10 @@ def findings(case: Case) -> dict[str, Any]:
 # to wait for is worse than no count at all: an analyst reads "412 Bash calls" as a fact
 # about the endpoint.
 #
-# A call and its result are two events joined by the agent's own `tool_use_id`, so the
-# result is looked up for the page that is being served rather than joined in SQL over a
-# JSON field for the whole table.
+# A call and its result are two events joined by the agent's own `tool_use_id` inside one
+# bundle and session (model/results.py), looked up for the page being served rather than
+# joined in SQL over a JSON field for the whole table.
 _TOOL_KINDS = ("tool.call", "mcp.call")
-
-# What SQLite gives back for a JSON `true`. Written out because a payload that stored the
-# string "true" instead of the boolean is a real thing parsers do, and a result whose error
-# flag was not recognised would be filed as a call that succeeded.
-_TRUE_VALUES = (1, "1", "true", "True", True)
 
 
 def _tool_where(
@@ -586,11 +582,13 @@ def _tool_where(
         clauses.append("(e.ts_utc IS NULL OR e.ts_utc <= ?)")
         params.append(until)
     if failed_only:
+        # The result has to come from the call's own bundle and session, and be the only
+        # one there, the same pairing `outcomes` applies to the rows on the page.
         clauses.append(
-            "json_extract(e.payload, '$.tool_use_id') IN ("
-            "  SELECT json_extract(r.payload, '$.tool_use_id') FROM events r"
-            "   WHERE r.kind = 'tool.result'"
-            "     AND json_extract(r.payload, '$.is_error') IN (1, 'true', 'True'))"
+            # A fixed SQL fragment from model/results.py; nothing user-supplied.
+            f"(SELECT count(*) FROM events r WHERE {SAME_SCOPE_RESULT}) = 1"  # noqa: S608
+            f" AND EXISTS (SELECT 1 FROM events r WHERE {SAME_SCOPE_RESULT}"
+            "   AND json_extract(r.payload, '$.is_error') IN (1, 'true', 'True'))"
         )
     if query:
         # Matched against the call's recorded payload rather than against the summary the
@@ -668,14 +666,14 @@ def tool_calls(
     )
     more = len(page) > limit
     page = page[:limit]
-    results = _tool_results(case, page)
+    results = outcomes(case, page)
 
     out = []
     for row in page:
         payload = _decode(row["payload"])
         payload = payload if isinstance(payload, dict) else {}
         use_id = payload.get("tool_use_id")
-        result = results.get(str(use_id)) if use_id is not None else None
+        paired = results.get(row["event_id"])
         out.append(
             {
                 "event_id": row["event_id"],
@@ -694,7 +692,10 @@ def tool_calls(
                 # known. A call whose result was never recorded and a call that succeeded
                 # are different facts, and a view that showed both as blank would merge
                 # them.
-                "result": result,
+                "result": paired["result"] if paired else None,
+                # Whether the call is only an attempt or has a recorded result, and whether
+                # that result is unique in the call's own session. See model/results.py.
+                "outcome": paired["outcome"] if paired else "no_result",
                 "provenance": _provenance(row),
             }
         )
@@ -743,52 +744,6 @@ def _tool_failures(
         params,
     )
     return int(found[0]["n"]) if found else 0
-
-
-def _tool_results(case: Case, page: list[sqlite3.Row]) -> dict[str, dict[str, Any]]:
-    """The results belonging to one page of calls, keyed by the agent's own call id.
-
-    Looked up for the page rather than joined for the whole table: the id lives inside a
-    JSON payload, so a join would mean extracting it from every result event in the case to
-    serve twenty rows.
-    """
-    wanted = []
-    for row in page:
-        payload = _decode(row["payload"])
-        if isinstance(payload, dict) and payload.get("tool_use_id") is not None:
-            wanted.append(str(payload["tool_use_id"]))
-    if not wanted:
-        return {}
-    out: dict[str, dict[str, Any]] = {}
-    # In batches, because SQLite has a ceiling on how many values one IN list may hold and
-    # a page can be larger than it.
-    for start in range(0, len(wanted), 400):
-        batch = wanted[start : start + 400]
-        for row in case.query(
-            # One '?' per id and nothing else interpolated; the ids are bound as `batch`.
-            "SELECT e.event_id, e.ts_utc, e.payload, "  # noqa: S608
-            "       json_extract(e.payload, '$.tool_use_id') AS use_id "
-            "  FROM events e WHERE e.kind = 'tool.result' "
-            f"   AND json_extract(e.payload, '$.tool_use_id') IN ({', '.join('?' * len(batch))})",
-            batch,
-        ):
-            payload = _decode(row["payload"])
-            payload = payload if isinstance(payload, dict) else {}
-            exit_codes = [
-                entry.get("exit_code")
-                for entry in (payload.get("commands") or [])
-                if isinstance(entry, dict) and entry.get("exit_code") is not None
-            ]
-            out[str(row["use_id"])] = {
-                "event_id": row["event_id"],
-                "ts_utc": row["ts_utc"],
-                "is_error": payload.get("is_error") in _TRUE_VALUES,
-                "exit_code": exit_codes[0] if exit_codes else None,
-                "output": payload.get("output")
-                if payload.get("output") is not None
-                else payload.get("text"),
-            }
-    return out
 
 
 def _provenance(row: sqlite3.Row) -> dict[str, Any]:

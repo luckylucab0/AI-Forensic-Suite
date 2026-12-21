@@ -33,12 +33,13 @@ import json
 import sqlite3
 import uuid
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
 from agentforensics import __version__
 from agentforensics.model import Case
+from agentforensics.model.results import outcomes
 from agentforensics.rules.conditions import Leaf
 from agentforensics.rules.model import SEVERITY_ORDER, Aggregate, Rule, unmapped
 from agentforensics.rules.select import EventView, as_text
@@ -66,6 +67,8 @@ class Finding:
     session_id: str | None
     summary: str
     matched: dict[str, Any]
+    # The events themselves, so the outcome of a call can be looked up after the scan.
+    members: tuple[EventView, ...] = field(default=(), repr=False, compare=False)
 
     @property
     def severity_rank(self) -> int:
@@ -238,6 +241,7 @@ def scan(case: Case, rules: Sequence[Rule], *, store: bool = True) -> ScanReport
                     fired.add(rule.id)
                     report.findings.append(_finding(rule, window))
 
+    report.findings = _with_outcomes(case, report.findings)
     report.findings.sort(key=lambda item: (item.severity_rank, item.ts_utc or "", item.finding_id))
     report.silent = sorted(rule.id for rule in rules if rule.id not in fired)
     report.finished_utc = _now()
@@ -245,6 +249,67 @@ def scan(case: Case, rules: Sequence[Rule], *, store: bool = True) -> ScanReport
     if store:
         _store(case, report, rules)
     return report
+
+
+# How a finding on a tool call or its effect words what is known about whether it ran. A
+# transcript records what the agent asked for; only a result says what happened to it.
+_OUTCOME_WORDS = {
+    "completed": "a result was recorded for it",
+    "error": "attempted, and its result is an error or a refusal, so it did not run as asked",
+    "no_result": "attempted, and whether it ran is not recorded",
+    "ambiguous": "attempted, and more than one result is recorded for it, so whether it ran "
+    "is ambiguous",
+}
+
+
+def _with_outcomes(case: Case, findings: list[Finding]) -> list[Finding]:
+    """Say on each finding over a tool call whether the call is only an attempt.
+
+    The rules match what the agent asked for. A command the user refused is in the
+    transcript exactly like one that ran, so a finding that said "ran" for both would be
+    the suite asserting the one fact it does not have.
+    """
+    members = {
+        event.event_id: event
+        for finding in findings
+        for event in finding.members
+        if event.kind != "tool.result" and event.payload.get("tool_use_id") is not None
+    }
+    if not members:
+        return findings
+    known = outcomes(
+        case,
+        (
+            {
+                "event_id": event.event_id,
+                "bundle_uuid": event.provenance.get("bundle_uuid"),
+                "session_id": event.session_id,
+                "original_path": event.provenance.get("original_path"),
+                "payload": event.payload,
+            }
+            for event in members.values()
+        ),
+    )
+    out = []
+    for finding in findings:
+        found = [known[e.event_id]["outcome"] for e in finding.members if e.event_id in known]
+        if not found:
+            out.append(finding)
+            continue
+        if len(set(found)) == 1:
+            outcome: Any = found[0]
+            words = _OUTCOME_WORDS[found[0]]
+        else:
+            outcome = {name: found.count(name) for name in sorted(set(found))}
+            words = "outcomes differ: " + ", ".join(f"{n} {k}" for k, n in outcome.items())
+        out.append(
+            replace(
+                finding,
+                matched={**finding.matched, "outcome": outcome},
+                summary=f"{finding.summary} ({words})",
+            )
+        )
+    return out
 
 
 def _group_value(event: EventView, name: str) -> Any:
@@ -330,6 +395,7 @@ def _finding(rule: Rule, members: Sequence[EventView]) -> Finding:
         session_id=first.session_id,
         summary=_summary(rule, members, matched),
         matched=matched,
+        members=tuple(members),
     )
 
 

@@ -49,6 +49,11 @@ class BundleRecord:
     local_timezone: str | None = None
     local_timezone_name: str | None = None
     manifest_sha256: str | None = None
+    # verified, failed (imported anyway, on request) or none (no manifest to check against).
+    integrity: str | None = None
+    # The earlier evidence state of the same source that this one follows, when a tree was
+    # imported again after its content changed.
+    supersedes: str | None = None
 
 
 class Case:
@@ -165,11 +170,12 @@ class Case:
                 bundle_uuid, source_kind, source_path, tool_name, tool_version,
                 format_version, collected_os, collected_host, collector_user, elevated,
                 started_utc, finished_utc, local_timezone, local_timezone_name,
-                manifest_sha256, ingested_utc
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                manifest_sha256, integrity, supersedes, ingested_utc
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(bundle_uuid) DO UPDATE SET
                 source_kind = excluded.source_kind,
                 source_path = excluded.source_path,
+                integrity = excluded.integrity,
                 ingested_utc = excluded.ingested_utc
             """,
             (
@@ -188,6 +194,8 @@ class Case:
                 record.local_timezone,
                 record.local_timezone_name,
                 record.manifest_sha256,
+                record.integrity,
+                record.supersedes,
                 datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z"),
             ),
         )

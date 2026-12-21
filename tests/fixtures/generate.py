@@ -2046,7 +2046,10 @@ def build_registry_bundle(root: Path) -> dict:
             },
             sort_keys=True,
         ).encode()
-        bundle_path = "files/registry/" + key.replace("\\", "/") + ".json"
+        # Lower case because the two keys spell SOFTWARE differently, and on a filesystem
+        # that ignores case the second would land in the first one's directory, leaving
+        # the manifest naming a path that is not the one on disk.
+        bundle_path = "files/registry/" + key.replace("\\", "/").lower() + ".json"
         path = root / bundle_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(document)
@@ -2105,6 +2108,18 @@ def build_registry_bundle(root: Path) -> dict:
         "refused_patterns": [],
     }
     write(root / "manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
+    # One custody record committing to the manifest, so the bundle passes the integrity
+    # check that ingest now enforces, as a real collector's bundle does.
+    record = {
+        "seq": 0,
+        "event": "sealed",
+        "prev_sha256": None,
+        "manifest_sha256": hashlib.sha256((root / "manifest.json").read_bytes()).hexdigest(),
+    }
+    record["sha256"] = hashlib.sha256(
+        json.dumps(record, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    write(root / "chain_of_custody.jsonl", json.dumps(record) + "\n")
     return {"root": str(root), "keys": sorted(BUNDLE_REGISTRY_KEYS)}
 
 

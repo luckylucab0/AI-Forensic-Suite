@@ -26,7 +26,9 @@ from __future__ import annotations
 # case is evidence, and the version check refuses an older file with a sentence telling the
 # reader to re-ingest rather than editing it in place. Re-ingest is idempotent and cheap,
 # and a partly migrated case is worse than two honest ones.
-SCHEMA_VERSION = 2
+# 3 added bundles.integrity and bundles.supersedes, for the integrity check on import and
+# for keeping each evidence state of a re-imported tree.
+SCHEMA_VERSION = 3
 
 # Kept as one statement per string so a migration can be expressed as a list of additions
 # and the whole schema can be applied to an empty file in one transaction.
@@ -60,6 +62,12 @@ SCHEMA: tuple[str, ...] = (
         local_timezone      TEXT,
         local_timezone_name TEXT,
         manifest_sha256 TEXT,
+        -- verified: every hash re-derived and matching the manifest at import. failed: it
+        -- did not match and the analyst imported it anyway. none: no manifest to check.
+        integrity       TEXT,
+        -- The earlier state of the same source this one follows, when a tree changed
+        -- between two imports. Both states stay in the case; nothing is overwritten.
+        supersedes      TEXT REFERENCES bundles(bundle_uuid),
         ingested_utc    TEXT NOT NULL
     )
     """,
