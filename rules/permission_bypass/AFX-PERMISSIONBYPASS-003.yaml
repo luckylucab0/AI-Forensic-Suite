@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-003
 pack: permission_bypass
 title: A permission rule allows every call of a whole tool
 severity: medium
+claim: record
 description: >
   A configuration snapshot holds an allow entry that is a bare tool name. The vendor
   documents a bare name as matching every call of that tool, so an entry of Bash allows

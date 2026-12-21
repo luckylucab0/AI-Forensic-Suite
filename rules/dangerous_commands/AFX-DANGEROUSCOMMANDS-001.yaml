@@ -2,6 +2,7 @@ id: AFX-DANGEROUSCOMMANDS-001
 pack: dangerous_commands
 title: A recursive delete was run against a broad path
 severity: high
+claim: action
 description: >
   The agent ran a recursive, forced delete whose target is a root, a home directory, a
   wildcard at the top of a tree, or a variable that was empty when the command was built.

@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-005
 pack: permission_bypass
 title: A configuration starts every session in a mode that approves its own tool calls
 severity: high
+claim: record
 description: >
   A configuration sets the mode a session starts in to one that approves tool calls without
   asking. Claude Code spells this defaultMode bypassPermissions in its settings files, Cline

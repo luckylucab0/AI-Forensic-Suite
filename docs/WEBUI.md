@@ -239,7 +239,7 @@ scripting against a case they already have open should not have to read the sour
 | `/api/events/<event_id>` | one event, as a unified record |
 | `/api/timeline` | a page of the device-wide timeline, in the export's row shape |
 | `/api/tools` | a page of every tool call in the case, with its result and the counts the filter chips need |
-| `/api/findings` | the findings, and the fact of a scan having run |
+| `/api/findings` | the findings with their [evidence level](ARCHITECTURE.md#evidence-levels), and the fact of a scan having run |
 | `/api/instructions` | the instruction surface, with its scopes and what is worth a look |
 | `/api/corroboration` | which of an agent's stores name each conversation, and which stay silent |
 | `/api/artifacts` | every file the collection carried, and the gaps |

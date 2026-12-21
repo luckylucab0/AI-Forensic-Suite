@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-006
 pack: permission_bypass
 title: A configuration starts every session in a mode that edits files without asking
 severity: medium
+claim: record
 description: >
   A configuration sets the mode a session starts in to acceptEdits, which the vendor
   documents as automatically accepting file edits and common filesystem commands such as

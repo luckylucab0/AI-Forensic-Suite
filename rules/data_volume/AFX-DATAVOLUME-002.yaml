@@ -2,6 +2,7 @@ id: AFX-DATAVOLUME-002
 pack: data_volume
 title: A single prompt or tool result carried a very large body of text
 severity: low
+claim: record
 description: >
   One record holds more than sixty thousand characters of text: a paste into a prompt, or a
   tool result the agent read in one piece.

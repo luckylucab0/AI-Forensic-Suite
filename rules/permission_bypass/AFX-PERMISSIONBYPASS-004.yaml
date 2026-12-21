@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-004
 pack: permission_bypass
 title: An instruction document granted itself the right to run commands
 severity: medium
+claim: record
 description: >
   A skill, command, workflow or agent definition on the endpoint declares the tools it may
   use in its own front matter, and the declared set includes command execution or a

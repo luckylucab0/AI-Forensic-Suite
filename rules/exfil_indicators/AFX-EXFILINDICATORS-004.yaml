@@ -2,6 +2,7 @@ id: AFX-EXFILINDICATORS-004
 pack: exfil_indicators
 title: A command uploaded a local file to a remote destination
 severity: high
+claim: conclusion
 description: >
   A command line sends a file off the machine by name: curl with an upload flag or a file
   form field, scp or rsync to a host, a cloud storage copy to a bucket, or a sync tool
@@ -13,8 +14,9 @@ rationale: >
   reasonable thing to ask for and the command for it is one line.
 
   What makes it a finding rather than a note is that the file is named on the line. An
-  analyst reading it knows which data left, which is the question this whole pack exists
-  for, and can say so without reconstructing anything.
+  analyst reading it knows which data the command was meant to send and where to. Whether
+  the transfer happened, and what it carried, is not in the transcript: that takes the far
+  end's records or a proxy, firewall or endpoint log.
 applies_to:
   kinds: [command.exec, tool.call]
 match:
@@ -30,7 +32,7 @@ match:
       regex: '(?i)\bscp\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:'
     - field: event_text
       regex: '(?i)\brsync\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:'
-    # Cloud storage, where the destination scheme says the data left the device.
+    # Cloud storage, where the destination scheme says the target is remote.
     - field: event_text
       regex: '(?i)\baws\s+s3\s+(?:cp|sync|mv)\b[^\n]*\ss3://'
     - field: event_text
@@ -46,7 +48,7 @@ tags:
 false_positives:
   - >-
     A deployment, a backup or a release step, which is what most of these commands are for.
-    The finding says a file left the device, not that it should not have.
+    The finding says a command to upload a file was recorded, not that it was wrong to.
   - >-
     A command the agent wrote into a script rather than ran. A line in a file the agent was
     editing reaches this rule through the record that quotes it, and the kind of that

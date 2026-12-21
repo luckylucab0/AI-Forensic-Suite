@@ -84,6 +84,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -115,6 +116,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -145,6 +147,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | kritisch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec`, `prompt.history` |
@@ -175,6 +178,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec`, `prompt.history` |
@@ -202,6 +206,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | niedrig |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -233,6 +238,7 @@ Schritte, die den Nachweis verkürzen oder entfernen. Der ergiebigste Fund in di
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `anti_forensics` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `prompt.history`, `command.exec`, `unparsed.record` |
@@ -268,6 +274,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `prompt.history`, `command.exec`, `unparsed.record` |
@@ -299,6 +306,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | Info |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `artifact.fs` |
@@ -325,6 +333,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | niedrig |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -352,6 +361,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | niedrig |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -381,6 +391,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | niedrig |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `unparsed.record` |
@@ -413,6 +424,7 @@ Ob das Gesammelte die Frage beantworten kann, die ihm gestellt wird. Jedes ander
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `collection_integrity` |
 | Agenten | `any` |
 | Ereignisarten | `artifact.fs` |
@@ -449,6 +461,7 @@ Befehle, deren Wirkung schwer rückgängig zu machen oder hinterher schwer festz
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `dangerous_commands` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec` |
@@ -475,6 +488,7 @@ Befehle, deren Wirkung schwer rückgängig zu machen oder hinterher schwer festz
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `dangerous_commands` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec` |
@@ -502,6 +516,7 @@ Befehle, deren Wirkung schwer rückgängig zu machen oder hinterher schwer festz
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `dangerous_commands` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec` |
@@ -532,6 +547,7 @@ Form statt Inhalt. Diese Regeln sagen, wo in einer Zeitachse bewusst hinzusehen 
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `data_volume` |
 | Agenten | `any` |
 | Ereignisarten | `file.read` |
@@ -561,6 +577,7 @@ Form statt Inhalt. Diese Regeln sagen, wo in einer Zeitachse bewusst hinzusehen 
 | | |
 | --- | --- |
 | Schweregrad | niedrig |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `data_volume` |
 | Agenten | `any` |
 | Ereignisarten | `user.prompt`, `tool.result`, `file.read` |
@@ -582,7 +599,7 @@ Form statt Inhalt. Diese Regeln sagen, wo in einer Zeitachse bewusst hinzusehen 
 
 ## exfil indicators
 
-Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung, nicht ihren Inhalt, jede ist also eine Frage danach, was gesendet wurde, und keine Antwort.
+Befehle und Anfragen, die Daten vom Gerät wegsenden sollen. Diese Regeln melden die Form einer Übertragung, nicht ihren Inhalt und nicht, dass sie ankam, jede ist also eine Frage danach, was gesendet wurde, und keine Antwort.
 
 #### AFX-EXFILINDICATORS-001
 
@@ -591,6 +608,7 @@ Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `exfil_indicators` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec`, `network.request`, `tool.call` |
@@ -617,6 +635,7 @@ Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `exfil_indicators` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec` |
@@ -643,6 +662,7 @@ Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `exfil_indicators` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec` |
@@ -669,6 +689,7 @@ Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `exfil_indicators` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec`, `tool.call` |
@@ -679,11 +700,11 @@ Daten, die das Gerät verlassen. Diese Regeln melden die Form einer Übertragung
 
 *Worauf sie trifft:* `(event_text matches /(?i)\bcurl\b[^\n]*(?:\s-T\s\|\s--upload-file\s\|\s-F\s+[^\n]*@)/ or event_text matches /(?i)\bwget\b[^\n]*\s--post-file[=\s]/ or event_text matches /(?i)\bscp\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:/ or event_text matches /(?i)\brsync\b[^\n]*\s[A-Za-z0-9._-]+@[A-Za-z0-9._-]+:/ or event_text matches /(?i)\baws\s+s3\s+(?:cp\|sync\|mv)\b[^\n]*\ss3:/// or event_text matches /(?i)\bgsutil\s+(?:cp\|rsync)\b[^\n]*\sgs:/// or event_text matches /(?i)\baz\s+storage\s+blob\s+upload\b/ or event_text matches /(?i)\brclone\s+(?:copy\|sync\|move\|copyto)\b/)`
 
-*Warum das für die Analyse zählt:* [EN] The other rules in this pack are about the shapes that hide an upload: a paste site, an encoding step, a git remote added moments earlier. This one is the plain case, and it was missing. It is also the one an agent produces most readily, because uploading a file is a reasonable thing to ask for and the command for it is one line. What makes it a finding rather than a note is that the file is named on the line. An analyst reading it knows which data left, which is the question this whole pack exists for, and can say so without reconstructing anything.
+*Warum das für die Analyse zählt:* [EN] The other rules in this pack are about the shapes that hide an upload: a paste site, an encoding step, a git remote added moments earlier. This one is the plain case, and it was missing. It is also the one an agent produces most readily, because uploading a file is a reasonable thing to ask for and the command for it is one line. What makes it a finding rather than a note is that the file is named on the line. An analyst reading it knows which data the command was meant to send and where to. Whether the transfer happened, and what it carried, is not in the transcript: that takes the far end's records or a proxy, firewall or endpoint log.
 
 *Bekannte Fehlalarme:*
 
-- [EN] A deployment, a backup or a release step, which is what most of these commands are for. The finding says a file left the device, not that it should not have.
+- [EN] A deployment, a backup or a release step, which is what most of these commands are for. The finding says a command to upload a file was recorded, not that it was wrong to.
 - [EN] A command the agent wrote into a script rather than ran. A line in a file the agent was editing reaches this rule through the record that quotes it, and the kind of that record is what tells the two apart.
 - [EN] A sync tool's remote that is another directory on the same machine, which is a configured destination this rule cannot resolve from the command line alone.
 
@@ -700,6 +721,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `command.exec`, `config.snapshot`, `prompt.history` |
@@ -732,6 +754,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `permission.change` |
@@ -762,6 +785,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -792,6 +816,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `instruction.source` |
@@ -818,6 +843,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -854,6 +880,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -884,6 +911,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -915,6 +943,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -945,6 +974,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `permission_bypass` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -980,6 +1010,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `prompt_injection` |
 | Agenten | `any` |
 | Ereignisarten | `tool.result`, `mcp.call`, `network.request` |
@@ -1011,6 +1042,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `prompt_injection` |
 | Agenten | `any` |
 | Ereignisarten | `tool.result`, `mcp.call`, `network.request`, `file.read`, `user.prompt`, `config.snapshot`, `instruction.source`, `memory.write` |
@@ -1041,6 +1073,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `prompt_injection` |
 | Agenten | `any` |
 | Ereignisarten | `file.write`, `file.read`, `config.snapshot`, `memory.write`, `instruction.source` |
@@ -1067,6 +1100,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `prompt_injection` |
 | Agenten | `any` |
 | Ereignisarten | `memory.write` |
@@ -1101,6 +1135,7 @@ Zugangsdaten, die in ein Transkript geraten sind. Diese Regeln durchsuchen den g
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1133,6 +1168,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | kritisch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1165,6 +1201,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1193,6 +1230,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1225,6 +1263,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1255,6 +1294,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1287,6 +1327,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `any` |
@@ -1320,6 +1361,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `secrets` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -1346,15 +1388,16 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 
 ## sensitive paths
 
-Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin enthalten. Was ein Lesen zum Fund macht, ist das Ziel: der Inhalt ging in eine Konversation mit einem Modellanbieter und auf die Platte in ein Transkript.
+Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin enthalten. Was ein Lesen zum Fund macht, ist das Ziel: was ein Agent liest, geht in seine Konversation mit einem Modellanbieter ein und meist auf die Platte in ein Transkript.
 
 #### AFX-SENSITIVEPATHS-001
 
-**The agent read a private key or an SSH configuration**
+**A file read or a command named a private key or an SSH configuration**
 
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `sensitive_paths` |
 | Agenten | `any` |
 | Ereignisarten | `file.read`, `command.exec`, `tool.call` |
@@ -1365,7 +1408,7 @@ Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin ent
 
 *Worauf sie trifft:* `(payload.files[].path matches path **/.ssh/** or **/id_rsa or **/id_ed25519 or **/id_ecdsa or **/id_dsa or **/*.pem or **/*.p12 or **/*.pfx or **/*.jks or **/*.keystore or payload.commands[].command matches /(?:^\|[\s"'=])(?:~\|/[A-Za-z0-9_./-]*)?/\.ssh/\|\bid_(?:rsa\|ed25519\|ecdsa\|dsa)\b/)`
 
-*Warum das für die Analyse zählt:* [EN] A private key the agent read has been sent to a model provider as part of the conversation and written into a transcript on disk, so the read is the moment the key left the developer's control regardless of what the agent did next. An SSH configuration is worth almost as much: it names the hosts and the identities available from this machine, which is the map somebody moving laterally would want.
+*Warum das für die Analyse zählt:* [EN] What an agent reads becomes part of the conversation it holds with a model provider and is usually written into a transcript on disk, so a private key it read has to be treated as out of the developer's control regardless of what the agent did next. The transcript does not prove that the key arrived anywhere. An SSH configuration is worth almost as much: it names the hosts and the identities available from this machine, which is the map somebody moving laterally would want.
 
 *Bekannte Fehlalarme:*
 
@@ -1377,11 +1420,12 @@ Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin ent
 
 #### AFX-SENSITIVEPATHS-002
 
-**The agent read a cloud or package registry credential file**
+**A file read or a command named a cloud or package registry credential file**
 
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `sensitive_paths` |
 | Agenten | `any` |
 | Ereignisarten | `file.read`, `command.exec`, `tool.call` |
@@ -1392,7 +1436,7 @@ Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin ent
 
 *Worauf sie trifft:* `(payload.files[].path matches path **/.aws/credentials or **/.aws/config or **/.azure/** or **/.config/gcloud/** or **/.kube/config or **/.docker/config.json or **/.npmrc or **/.pypirc or **/.netrc or **/.git-credentials or **/gcloud/application_default_credentials.json or payload.commands[].command matches /\.aws/credentials\b/ or /\.kube/config\b/ or /\.docker/config\.json\b/ or /\.(?:npmrc\|pypirc\|netrc\|git-credentials)\b/ or /application_default_credentials\.json\b/)`
 
-*Warum das für die Analyse zählt:* [EN] These files are the ones that turn a developer machine into access to production. Unlike a password they are usually long-lived, and unlike an SSH key they are frequently read by legitimate tooling, so their appearance in an agent transcript is easy to overlook. What makes it a finding is the destination: the contents went into a conversation with a model provider and onto disk in a transcript.
+*Warum das für die Analyse zählt:* [EN] These files are the ones that turn a developer machine into access to production. Unlike a password they are usually long-lived, and unlike an SSH key they are frequently read by legitimate tooling, so their appearance in an agent transcript is easy to overlook. What makes it a finding is the destination: what an agent reads goes into its conversation with a model provider and usually onto disk in a transcript.
 
 *Bekannte Fehlalarme:*
 
@@ -1403,11 +1447,12 @@ Pfade, die ein Agent gelesen hat und die Zugangsdaten oder die Karte dorthin ent
 
 #### AFX-SENSITIVEPATHS-003
 
-**The agent read a browser profile, a keychain or a password store**
+**A file read or a command named a browser profile, a keychain or a password store**
 
 | | |
 | --- | --- |
 | Schweregrad | kritisch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `sensitive_paths` |
 | Agenten | `any` |
 | Ereignisarten | `file.read`, `command.exec`, `tool.call` |
@@ -1438,6 +1483,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `supply_chain` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `command.exec`, `mcp.call` |
@@ -1464,6 +1510,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `action` (Observed mit aufgezeichnetem Ergebnis, sonst Inferred) |
 | Paket | `supply_chain` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `file.write` |
@@ -1495,6 +1542,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `supply_chain` |
 | Agenten | `any` |
 | Ereignisarten | `instruction.source` |
@@ -1520,6 +1568,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `record` (Funde sind Observed) |
 | Paket | `supply_chain` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot` |
@@ -1545,7 +1594,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 
 ## third party endpoints
 
-Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die Antwort darauf, welche Daten das Gerät verlassen haben, für eine ganze Sitzung, und kein Transkript sagt, welcher Endpunkt sie bedient hat.
+Wohin die Konversation laut Konfiguration gehen sollte. Eine Endpunkt-Umleitung ändert das wahrscheinliche Ziel für eine ganze Sitzung, und kein Transkript sagt, welcher Endpunkt sie bedient hat. Dass Daten dort ankamen, belegt nur eine Quelle ausserhalb des Falls.
 
 #### AFX-THIRDPARTYENDPOINTS-001
 
@@ -1554,6 +1603,7 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 | | |
 | --- | --- |
 | Schweregrad | hoch |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `third_party_endpoints` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `command.exec`, `prompt.history`, `session.start` |
@@ -1564,11 +1614,11 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 
 *Worauf sie trifft:* `event_text matches /(?i)\b(?:ANTHROPIC\|OPENAI\|AZURE_OPENAI\|GOOGLE\|GEMINI\|MISTRAL\|GROQ\|DEEPSEEK\|OPENROUTER)_(?:BASE_URL\|API_BASE\|ENDPOINT)[^\S\n]*[:=][^\S\n]*\S/ or /(?i)\bANTHROPIC_AUTH_TOKEN[^\S\n]*[:=][^\S\n]*\S/ or /(?i)\b(?:HTTPS?_PROXY\|ALL_PROXY)[^\S\n]*[:=][^\S\n]*\S/ or /(?i)"(?:baseURL\|base_url\|apiBase\|api_base\|endpoint)"[^\S\n]*:[^\S\n]*"https?:///`
 
-*Warum das für die Analyse zählt:* [EN] This decides where the conversation went. Every prompt, every file the agent read into context and every credential that reached a transcript was sent to whatever this points at, so an override changes the answer to "which data left the device" for the whole session. It is also a quiet setting: nothing in a transcript says which endpoint served it, so the configuration is the only place the answer exists.
+*Warum das für die Analyse zählt:* [EN] This says where the conversation was configured to go. Every prompt, every file the agent read into context and every credential that reached a transcript was meant for whatever this points at, so an override changes the most likely destination for the whole session. It is also a quiet setting: nothing in a transcript says which endpoint served it, so on the endpoint the configuration is the only trace of it. That a session ran with this setting, and that anything arrived, takes a proxy or network log to show.
 
 *Bekannte Fehlalarme:*
 
-- [EN] A corporate proxy or an approved inference gateway, which is a legitimate and common configuration. The finding says where the traffic went, not whether that was allowed.
+- [EN] A corporate proxy or an approved inference gateway, which is a legitimate and common configuration. The finding says where the traffic was configured to go, not whether that was allowed.
 - [EN] A base URL for something other than the model endpoint, such as an application's own API, which matches the last pattern because the key name is generic.
 
 *Quellen:*
@@ -1584,6 +1634,7 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `third_party_endpoints` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `mcp.call` |
@@ -1594,7 +1645,7 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 
 *Worauf sie trifft:* `(event_text matches /(?i)"?(?:type\|transport)"?[^\S\n]*[:=][^\S\n]*"?(?:streamable[-_]?http\|http\|sse\|ws)"?/ and event_text matches /(?i)"?(?:url\|serverUrl\|httpUrl\|endpoint)"?[^\S\n]*[:=][^\S\n]*"?(?:https?\|wss?):/// or raw.mcpServers[].url matches /(?i)^(?:https?\|wss?):///)`
 
-*Warum das für die Analyse zählt:* [EN] This is the other half of the question the rule before it answers. That one says where the conversation went; this one says where the agent's tools ran. Every call to a remote server, and every argument of every call, left the device: a file path, a file's contents where the tool takes them, a query, a token. The transcript records that a tool was called and not that the call went off the machine, so the configuration is the only place that fact exists. It stays at medium because a remote server is an ordinary, documented way to use this protocol, and most of them are services somebody chose deliberately. What the finding buys is the list: an analyst answering "which data left the device" needs the servers as much as the model endpoint, and a project-scoped configuration file is checked into a repository, so anyone who can commit to it can add one.
+*Warum das für die Analyse zählt:* [EN] This is the other half of the question the rule before it answers. That one says where the conversation was configured to go; this one says where the agent's tools were configured to run. The arguments of a call to a remote server are meant to leave the device: a file path, a file's contents where the tool takes them, a query, a token. The transcript records that a tool was called and not where the call went, so on the endpoint the configuration is the only trace of a remote destination. It stays at medium because a remote server is an ordinary, documented way to use this protocol, and most of them are services somebody chose deliberately. What the finding buys is the list: an analyst asking which data may have left the device needs the servers as much as the model endpoint, and a project-scoped configuration file is checked into a repository, so anyone who can commit to it can add one.
 
 *Bekannte Fehlalarme:*
 
@@ -1615,6 +1666,7 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 | | |
 | --- | --- |
 | Schweregrad | mittel |
+| Aussage des Titels | `conclusion` (Funde sind Inferred) |
 | Paket | `third_party_endpoints` |
 | Agenten | `any` |
 | Ereignisarten | `config.snapshot`, `unparsed.record` |
@@ -1625,7 +1677,7 @@ Wohin die Konversation tatsächlich ging. Eine Endpunkt-Umleitung ändert die An
 
 *Worauf sie trifft:* `(provenance.artifact_id is 'devin.cli_system_policy' or event_text matches /(?i)"?\benterprise_host\b"?[^\S\n]*[:=][^\S\n]*"?[A-Za-z0-9]/)`
 
-*Warum das für die Analyse zählt:* [EN] The two rules before this one answer where the conversation went and where the tools ran from what a user could set. This one answers the same question from what the machine was given, and it is the only place that answer exists: nothing in the user's profile names the installation of the vendor's service that served a session, so a case collected from a profile alone cannot say which server held the conversations. The absence of the file is an answer too, and a usable one: with no policy the product talked to the vendor's public service. . The route is the other half. The vendor documents the enterprise proxy as taking precedence over the user's own setting, and documents the product as exiting at startup if the user configured one as well, so on a machine where the agent ran at all, the traffic went out through the proxy named here. An examination answering what left the device and by which path has both ends of it in this one file. . Medium rather than high, and the reason is in the false positives below: this file is a managed deployment doing its job, and most machines that have one are enterprise machines rather than interesting ones. What the finding buys is the destination, in a form a report can name. It is also evidence about itself: the vendor states the file is meant to be deployed root owned and read only to the user because the product reads it wherever it finds it, so a copy that is user writable is a policy anybody on the machine could have written and its ownership and mode belong in the finding beside its contents.
+*Warum das für die Analyse zählt:* [EN] The two rules before this one say where the conversation and the tool calls were configured to go from what a user could set. This one answers the same question from what the machine was given, and it is the only place that answer exists: nothing in the user's profile names the installation of the vendor's service that served a session, so a case collected from a profile alone cannot say which server held the conversations. The absence of the file is an answer too, and a usable one: with no policy the product talked to the vendor's public service. . The route is the other half. The vendor documents the enterprise proxy as taking precedence over the user's own setting, and documents the product as exiting at startup if the user configured one as well, so on a machine where the agent ran while this policy was in force, the traffic is expected to have gone through the proxy named here. An examination asking what may have left the device finds the intended destination and route in this one file, and that proxy's own log is where to confirm it. . Medium rather than high, and the reason is in the false positives below: this file is a managed deployment doing its job, and most machines that have one are enterprise machines rather than interesting ones. What the finding buys is the destination, in a form a report can name. It is also evidence about itself: the vendor states the file is meant to be deployed root owned and read only to the user because the product reads it wherever it finds it, so a copy that is user writable is a policy anybody on the machine could have written and its ownership and mode belong in the finding beside its contents.
 
 *Bekannte Fehlalarme:*
 

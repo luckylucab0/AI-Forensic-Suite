@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-009
 pack: permission_bypass
 title: A managed policy sits in a hive a non-administrator can write
 severity: high
+claim: record
 description: >
   A managed policy for an agent was found under the current user's registry hive rather
   than under the machine's. The user hive needs no administrative rights, so a policy there

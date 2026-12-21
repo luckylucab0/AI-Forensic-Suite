@@ -40,6 +40,11 @@
       "type": "string",
       "enum": ["info", "low", "medium", "high", "critical"]
     },
+    "claim": {
+      "description": "What the title asserts, which decides the evidence level of a finding. record: the title is about what the record contains, so a match observes it. action: the title is about something that was done, observed only where the record also shows a result. conclusion: the title goes past what a local record can show, such as a transfer having arrived, so a finding is always inferred. Left out, it is conclusion: a rule that does not say gets the weaker level.",
+      "type": "string",
+      "enum": ["record", "action", "conclusion"]
+    },
     "description": {
       "description": "What the rule looks for, in prose. A plain string is English; an {en: ..., de: ...} mapping carries a translation, the same convention the artifact catalogue uses. The generated reference marks an untranslated paragraph rather than passing English off as a translation.",
       "$ref": "#/$defs/prose"

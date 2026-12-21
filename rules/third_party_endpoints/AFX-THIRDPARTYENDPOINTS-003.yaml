@@ -2,6 +2,7 @@ id: AFX-THIRDPARTYENDPOINTS-003
 pack: third_party_endpoints
 title: A machine-wide policy names the installation the conversations went to
 severity: medium
+claim: conclusion
 description: >
   A machine-wide policy file for one agent's command line product is in the case. The
   vendor documents it as pinning authentication to an enterprise host and an account, with
@@ -9,8 +10,8 @@ description: >
   for the agent and its updater through a proxy section carrying a mode, a url and a
   no_proxy list.
 rationale: >
-  The two rules before this one answer where the conversation went and where the tools ran
-  from what a user could set. This one answers the same question from what the machine was
+  The two rules before this one say where the conversation and the tool calls were
+  configured to go from what a user could set. This one answers the same question from what the machine was
   given, and it is the only place that answer exists: nothing in the user's profile names
   the installation of the vendor's service that served a session, so a case collected from
   a profile alone cannot say which server held the conversations. The absence of the file
@@ -19,9 +20,10 @@ rationale: >
   .
   The route is the other half. The vendor documents the enterprise proxy as taking
   precedence over the user's own setting, and documents the product as exiting at startup
-  if the user configured one as well, so on a machine where the agent ran at all, the
-  traffic went out through the proxy named here. An examination answering what left the
-  device and by which path has both ends of it in this one file.
+  if the user configured one as well, so on a machine where the agent ran while this policy was in force, the
+  traffic is expected to have gone through the proxy named here. An examination asking what
+  may have left the device finds the intended destination and route in this one file, and
+  that proxy's own log is where to confirm it.
   .
   Medium rather than high, and the reason is in the false positives below: this file is a
   managed deployment doing its job, and most machines that have one are enterprise

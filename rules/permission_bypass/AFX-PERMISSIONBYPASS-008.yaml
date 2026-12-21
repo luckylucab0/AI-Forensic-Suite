@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-008
 pack: permission_bypass
 title: The sandbox the agent runs commands in was allowed to reach the network
 severity: medium
+claim: record
 description: >
   A configuration turns on outbound network access for the sandbox the agent's commands run
   in. Codex spells this network_access under its workspace-write sandbox table, and its own

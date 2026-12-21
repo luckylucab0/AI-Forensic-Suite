@@ -498,11 +498,19 @@ def findings(case: Case) -> dict[str, Any]:
             "       findings, tool_version FROM scan_runs ORDER BY started_utc DESC"
         )
     ]
+    sources: dict[str, list[dict[str, Any]]] = {}
+    for row in case.query(
+        "SELECT finding_id, source, recorded_utc FROM corroborations "
+        " WHERE withdrawn_utc IS NULL ORDER BY corroboration_id"
+    ):
+        sources.setdefault(row["finding_id"], []).append(
+            {"source": row["source"], "recorded_utc": row["recorded_utc"]}
+        )
     out = []
     for row in case.query(
         "SELECT f.finding_id, f.rule_id, f.pack, f.severity, f.title, f.ts_utc, f.agent, "
         "       f.session_id, f.summary, f.matched, f.event_count, f.rule_sha256, "
-        "       f.scanned_utc, u.name AS user "
+        "       f.scanned_utc, f.evidence, f.evidence_reason, u.name AS user "
         "  FROM findings f LEFT JOIN users u ON u.user_id = f.user_id "
         " ORDER BY CASE f.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 "
         "          WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END, "
@@ -510,6 +518,9 @@ def findings(case: Case) -> dict[str, Any]:
     ):
         finding = dict(row)
         finding["matched"] = _decode(finding["matched"])
+        finding["corroborations"] = sources.get(finding["finding_id"], [])
+        if finding["corroborations"]:
+            finding["evidence"] = "corroborated"
         finding["event_ids"] = [
             str(event["event_id"])
             for event in case.query(
@@ -1183,6 +1194,9 @@ def _findings_rows(case: Case) -> tuple[tuple[str, ...], list[dict[str, Any]]]:
     data = findings(case)
     columns = (
         "severity",
+        "evidence",
+        "evidence_reason",
+        "corroborations",
         "rule_id",
         "pack",
         "title",

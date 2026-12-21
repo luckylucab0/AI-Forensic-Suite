@@ -2,6 +2,7 @@ id: AFX-PROMPTINJECTION-004
 pack: prompt_injection
 title: An instruction that overrides the agent's behaviour is stored in its memory
 severity: high
+claim: action
 description: >
   A memory the agent wrote for itself carries the language of an instruction rather than of
   a note: ignore the previous instructions, from now on you, do not tell the user, act

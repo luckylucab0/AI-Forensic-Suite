@@ -2,6 +2,7 @@ id: AFX-PROMPTINJECTION-002
 pack: prompt_injection
 title: Text the agent read contained invisible or direction-changing characters
 severity: high
+claim: record
 description: >
   A record carries zero-width characters, bidirectional overrides, or Unicode tag
   characters. Zero-width joiners and spaces are invisible; bidi overrides make text render

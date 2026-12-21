@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-001
 pack: permission_bypass
 title: The agent was started with permission prompts skipped
 severity: high
+claim: action
 description: >
   A command line starts an agent with the flag that skips permission prompts, or with the
   permission mode that does the same. For Claude Code these are

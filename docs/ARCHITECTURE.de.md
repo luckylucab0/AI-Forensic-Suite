@@ -471,6 +471,37 @@ gelaufen ist. Ohne diese Aufzeichnung sehen ein Fall ohne Funde und ein Fall, de
 gescannt hat, gleich aus, und das sind entgegengesetzte Schlüsse. Es ist dieselbe Regel,
 der die Sammelseite für ein Glob folgt, das sie nicht durchsucht hat.
 
+### Evidenzstufen
+
+Jeder Fund trägt eine Stufe, die sagt, wie weit die Beweise seinen Titel stützen. Das ist
+eine andere Frage als der Schweregrad.
+
+- **Observed**: das Artefakt selbst zeigt es.
+- **Inferred**: aus dem abgeleitet, was das Artefakt zeigt.
+- **Corroborated**: durch eine Quelle bestätigt, die von der Agentenhistorie des Endpunkts
+  unabhängig ist.
+
+Die ersten beiden setzt der Scan anhand von `claim` in der Regel. `record` heisst, der Titel
+sagt, was ein Datensatz enthält, ein Treffer ist also Observed. `action` heisst, der Titel
+sagt, dass etwas getan wurde: Das ist nur Observed, wenn jedes Ereignis des Funds genau ein
+erfolgreiches Ergebnis hat (oder einen Exit-Code 0 am Befehl selbst), und Inferred bei einer
+Ablehnung, einem Fehler, einem fehlenden oder mehrdeutigen Ergebnis, einer Zeile aus einer
+Shell-Historie oder einem Datensatz in einem nicht abgebildeten Format. `conclusion` heisst,
+der Titel geht über das hinaus, was ein lokaler Datensatz zeigen kann, etwa dass eine
+Übertragung ankam, der Fund ist also immer Inferred. Eine Regel ohne `claim` gilt als
+`conclusion`. Die Begründung steht neben der Stufe.
+
+"Observed" bezieht sich auf die eigene Aufzeichnung des Agenten. Es sagt nicht, dass diese
+vollständig ist oder dass niemand sie bearbeitet hat.
+
+Die dritte Stufe setzt immer ein Mensch: `afx corroborate --case <db> --finding <id>
+--source "<welches Log, welcher Eintrag>"`. Alles in einem Fall kam vom Endpunkt, und zwei
+Speicher desselben Agenten sind nicht unabhängig, darum hebt die Ansicht der Konversationen
+keine Stufe an. `--withdraw` nimmt eine Quelle zurück, die Zeile bleibt mit dem Zeitpunkt des
+Widerrufs stehen. Die Einträge liegen in der Falldatenbank, ein aus seinen Bundles neu
+aufgebauter Fall beginnt also ohne sie. Siehe
+[ADR 0045](adr/0045-a-finding-says-how-far-its-evidence-carries-it.md).
+
 ### Der Viewer
 
 `viewer/index.html` ist eine einzelne Datei ohne Abhängigkeiten, die Sitzungen nur lesend

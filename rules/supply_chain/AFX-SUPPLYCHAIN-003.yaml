@@ -2,6 +2,7 @@ id: AFX-SUPPLYCHAIN-003
 pack: supply_chain
 title: A hook script on the endpoint fetches code and runs it
 severity: high
+claim: record
 description: >
   A file the catalogue files under instructions is a script rather than prose, and its text
   downloads something and pipes or evaluates it into an interpreter. The shapes covered are

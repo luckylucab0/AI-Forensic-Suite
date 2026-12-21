@@ -2,6 +2,7 @@ id: AFX-PERMISSIONBYPASS-002
 pack: permission_bypass
 title: The approval mode was changed mid-session to one that stops asking
 severity: high
+claim: record
 description: >
   A permission.change event records the agent's approval mode moving to one that
   auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and

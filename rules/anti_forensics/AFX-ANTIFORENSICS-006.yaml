@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-006
 pack: anti_forensics
 title: The agent was configured to leave no trace of itself in git history
 severity: medium
+claim: action
 description: >
   A setting or an environment variable turns off the trailers one agent writes into every
   commit it makes: the thread identifier that links a commit to the conversation behind it,

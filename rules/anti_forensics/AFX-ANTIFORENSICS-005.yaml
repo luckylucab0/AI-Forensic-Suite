@@ -2,6 +2,7 @@ id: AFX-ANTIFORENSICS-005
 pack: anti_forensics
 title: An agent's own saved-permission file is named in the global git excludes
 severity: low
+claim: record
 description: >
   The user's global git excludes file names an agent's saved-permission file. One agent
   appends that pattern by itself, the first time it writes such a file into a repository

@@ -259,7 +259,7 @@ Analystin, die gegen einen bereits offenen Fall skriptet, nicht den Quellcode le
 | `/api/events/<event_id>` | einem Ereignis, als vereinheitlichtem Datensatz |
 | `/api/timeline` | einer Seite der geräteweiten Timeline, in der Zeilenform des Exports |
 | `/api/tools` | einer Seite aller Tool-Aufrufe im Fall, mit Ergebnis und den Zahlen, die die Filter-Chips brauchen |
-| `/api/findings` | den Funden, und der Tatsache, dass ein Scan gelaufen ist |
+| `/api/findings` | den Funden mit ihrer [Evidenzstufe](ARCHITECTURE.de.md#evidenzstufen), und der Tatsache, dass ein Scan gelaufen ist |
 | `/api/instructions` | dem Anweisungsbestand, mit seinen Scopes und dem, was einen Blick wert ist |
 | `/api/corroboration` | welcher Speicher eines Agenten welche Konversation benennt und welcher dazu schweigt |
 | `/api/artifacts` | jeder Datei, die die Sammlung mitgebracht hat, und den Lücken |

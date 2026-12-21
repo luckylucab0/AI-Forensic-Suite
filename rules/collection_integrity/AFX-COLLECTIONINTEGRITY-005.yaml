@@ -2,6 +2,7 @@ id: AFX-COLLECTIONINTEGRITY-005
 pack: collection_integrity
 title: A hook that looks like it applied to every tool call applied to none
 severity: low
+claim: conclusion
 description: >
   A hook rule in one product's plugin tree carries a matcher of a bare asterisk. In this
   product the matcher is a regular expression and not a glob, and the vendor states that a

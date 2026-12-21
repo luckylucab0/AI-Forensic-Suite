@@ -2,21 +2,22 @@ id: AFX-THIRDPARTYENDPOINTS-002
 pack: third_party_endpoints
 title: A tool server the agent used runs somewhere else
 severity: medium
+claim: conclusion
 description: >
   An MCP server is configured with a remote transport: an entry carrying a url together
   with a type of http, streamable-http, sse or ws, rather than a command the agent starts
   on the endpoint.
 rationale: >
   This is the other half of the question the rule before it answers. That one says where
-  the conversation went; this one says where the agent's tools ran. Every call to a remote
-  server, and every argument of every call, left the device: a file path, a file's contents
-  where the tool takes them, a query, a token. The transcript records that a tool was
-  called and not that the call went off the machine, so the configuration is the only place
-  that fact exists.
+  the conversation was configured to go; this one says where the agent's tools were
+  configured to run. The arguments of a call to a remote server are meant to leave the
+  device: a file path, a file's contents where the tool takes them, a query, a token. The
+  transcript records that a tool was called and not where the call went, so on the endpoint
+  the configuration is the only trace of a remote destination.
 
   It stays at medium because a remote server is an ordinary, documented way to use this
   protocol, and most of them are services somebody chose deliberately. What the finding
-  buys is the list: an analyst answering "which data left the device" needs the servers as
+  buys is the list: an analyst asking which data may have left the device needs the servers as
   much as the model endpoint, and a project-scoped configuration file is checked into a
   repository, so anyone who can commit to it can add one.
 applies_to:

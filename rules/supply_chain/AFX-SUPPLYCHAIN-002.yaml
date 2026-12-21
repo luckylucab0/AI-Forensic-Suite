@@ -2,6 +2,7 @@ id: AFX-SUPPLYCHAIN-002
 pack: supply_chain
 title: A hook or a lifecycle script was configured to run a command
 severity: high
+claim: action
 description: >
   A configuration snapshot holds a hook that runs a shell command, or a file write adds a
   git hook or a package lifecycle script.

@@ -35,7 +35,9 @@ For one device and one user:
 - What the user asked, in full, including prompts that were later deleted from the UI
 - What the agent did: files read and written, commands run, network destinations, MCP
   servers and tools invoked, subagents spawned
-- Which data left the device toward a model provider or a third party
+- Which data was meant to go to a model provider or a third party, as far as local traces
+  show it. That a transfer happened, and all of what it carried, takes an independent
+  source such as a proxy or firewall log
 - Whether safety controls were bypassed: permission modes, auto-approving hooks,
   managed settings overrides
 - Whether anti-forensic steps were taken: retention lowered, history suppressed, a
@@ -48,6 +50,17 @@ For one device and one user:
 
 Every answer is traceable to a source file, a hash and a line or byte offset, so it
 survives being questioned in a report.
+
+Every rule finding also says how far the evidence carries it:
+
+| Level | Meaning |
+| --- | --- |
+| Observed | The artifact itself shows it |
+| Inferred | Concluded from what the artifact shows |
+| Corroborated | Confirmed by an independent source an examiner recorded with `afx corroborate` |
+
+The suite never assigns the third level by itself. See
+[ARCHITECTURE.md](docs/ARCHITECTURE.md#evidence-levels).
 
 ## Why time matters
 

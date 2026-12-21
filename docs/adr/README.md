@@ -52,3 +52,4 @@ Add one with the next free number, using [0000-template.md](0000-template.md).
 | [0042](0042-a-view-names-the-field-the-evidence-does-not-hold.md) | A view names the field the design asked for and the evidence does not hold, rather than leaving it blank |
 | [0043](0043-a-filter-applies-as-it-is-set.md) | A filter applies as it is set, so the count of what it hides is never stale |
 | [0044](0044-an-env-override-is-one-of-several-kinds-and-the-rule-does-not-say-which.md) | An env_override is one of several kinds, and the generated rule does not say which |
+| [0045](0045-a-finding-says-how-far-its-evidence-carries-it.md) | A finding is observed or inferred by what its rule's title claims, and only a person makes it corroborated |
