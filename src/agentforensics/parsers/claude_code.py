@@ -16,10 +16,12 @@ the event id hashes the kind along with the locator.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from typing import Any
 
 from agentforensics.model import Event, unparsed
+from agentforensics.model.event import Actor
 from agentforensics.parsers.base import (
     Line,
     ParseContext,
@@ -28,6 +30,7 @@ from agentforensics.parsers.base import (
     normalise_ts,
     text_of,
 )
+from agentforensics.parsers.instructions import hidden_characters
 
 # Tool names whose effect is worth a facet row, mapped to what they do. Taken from the
 # vendor's own tool reference. A name not in here still produces a tool.call event with its
@@ -36,6 +39,39 @@ _FILE_READ = ("Read", "NotebookRead", "Glob", "Grep")
 _FILE_WRITE = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 _COMMAND = ("Bash", "BashOutput", "KillShell")
 _NETWORK = ("WebFetch", "WebSearch")
+
+# The vendor calls the transcript format internal and documents no record types
+# (https://code.claude.com/docs/en/sessions), so the tables below rest on transcripts written
+# by 2.1.354, read beside the session that wrote them. A type that is not listed stays
+# unparsed: a name that sounds clear is not evidence of what the record means.
+
+# Attachments whose text was put in front of the model, and the field that holds it. An
+# instruction and not a prompt: it came from a hook, a server or the vendor, not the person.
+INSTRUCTION_ATTACHMENTS = {
+    "hook_additional_context": "content",
+    "mcp_instructions_delta": "addedBlocks",
+    "prompt_snapshot": "systemPrompt",
+    "session_context": "context",
+    "skill_listing": "content",
+}
+# Attachments that state how the session was set up, in fields that name themselves.
+SETUP_ATTACHMENTS = (
+    "agent_listing_delta",
+    "credential_org",
+    "date",
+    "deferred_tools_delta",
+    "environment",
+    "model",
+)
+# Records that are not attachments and are shown the same way, every field as text.
+# api-request-route names the provider and the kind of credential. call-started repeats the
+# id, name and input of a call the assistant record also carries (21 of 21 matched), so it is
+# kept as a record: mapped as a tool call, every such call would count twice.
+SETUP_RECORDS = ("api-request-route", "call-started")
+# The session's title: customTitle is the one a person set with /rename. These two were not
+# in the transcripts read here. https://agentgrep.org/backends/claude/ and
+# https://pkg.go.dev/github.com/driangle/vibeview/apps/lib/claude agree on both.
+TITLES = {"custom-title": "customTitle", "ai-title": "aiTitle"}
 
 
 class ClaudeCodeParser:
@@ -147,6 +183,8 @@ class ClaudeCodeParser:
             # question "were safety controls bypassed" turns on. A change to the rules, not
             # a decision made under them: the two answer different questions, and an
             # analyst needs the one that says who moved the goalposts and when.
+            # Current versions write permissionMode, which is also the field user records use.
+            mode = record.get("permissionMode") or record.get("mode")
             yield Event(
                 kind="permission.change",
                 provenance=context.provenance(line.locator),
@@ -156,26 +194,46 @@ class ClaudeCodeParser:
                 payload={
                     "permissions": [
                         {
-                            "mode": record.get("mode"),
+                            "mode": mode,
                             "previous": record.get("previousMode"),
                             "scope": "session",
                         }
                     ],
-                    "mode": record.get("mode"),
+                    "mode": mode,
                 },
                 parse_problem=note,
                 **common,
             )
             return
 
-        if record_type in ("summary", "compact", "compact_boundary"):
+        compaction = record_type == "system" and record.get("subtype") == "compact_boundary"
+        if compaction or record_type in ("summary", "compact", "compact_boundary"):
             yield Event(
                 kind="session.end",
                 provenance=context.provenance(line.locator),
                 agent=self.name,
                 raw=record,
                 actor="system",
-                payload={"text": text_of(record.get("summary") or record.get("payload"))},
+                payload={
+                    "text": text_of(
+                        record.get("summary") or record.get("payload") or record.get("content")
+                    )
+                },
+                parse_problem=note,
+                **common,
+            )
+            return
+
+        mapped = _metadata(context, record)
+        if mapped:
+            kind, actor, payload = mapped
+            yield Event(
+                kind=kind,
+                provenance=context.provenance(line.locator),
+                agent=self.name,
+                raw=record,
+                actor=actor,
+                payload=payload,
                 parse_problem=note,
                 **common,
             )
@@ -188,7 +246,7 @@ class ClaudeCodeParser:
             context.provenance(line.locator),
             self.name,
             record,
-            f"record type {record_type!r} is not one this parser maps",
+            f"record type {_type_name(record)} is not one this parser maps",
             ts_utc=ts,
             ts_precision=precision,
             ts_source="timestamp" if ts else None,
@@ -477,6 +535,108 @@ class ClaudeCodeParser:
                 payload={"text": text_of(record.get("display"))},
                 parse_problem=note,
             )
+
+
+def _metadata(
+    context: ParseContext, record: dict[str, Any]
+) -> tuple[str, Actor, dict[str, Any]] | None:
+    """Kind, actor and payload of a record that is not a turn, or None if it is not mapped."""
+    # As text, because a damaged record can hold anything here, including a list.
+    record_type = str(record.get("type"))
+
+    if record_type == "queue-operation" and record.get("content"):
+        # Text waiting for its turn. The queue holds messages from other agents and from the
+        # harness as well as typed ones, and this record does not say which.
+        return (
+            "prompt.history",
+            "unknown",
+            {
+                "text": text_of(record["content"]),
+                "queue_operation": record.get("operation"),
+                "reason": record.get("reason"),
+            },
+        )
+
+    if record_type in SETUP_RECORDS:
+        return "config.snapshot", "system", _setup(record, record_type)
+
+    if record_type in TITLES and record.get(TITLES[record_type]):
+        text = text_of(record[TITLES[record_type]])
+        return "config.snapshot", "system", {"text": text, "item_type": record_type}
+
+    if record_type != "attachment":
+        return None
+    body = _mapping(record.get("attachment"))
+    item_type = str(body.get("type"))
+
+    if item_type in INSTRUCTION_ATTACHMENTS:
+        value = body.get(INSTRUCTION_ATTACHMENTS[item_type])
+        if not value:
+            return None
+        text = text_of(value)
+        return (
+            "instruction.source",
+            "system",
+            {
+                "text": text,
+                "instructions": [
+                    {
+                        "path": f"{context.original_path}#attachment.{item_type}",
+                        "scope": "session",
+                    }
+                ],
+                "scope": "session",
+                "file": f"attachment.{item_type}",
+                "item_type": item_type,
+                "hook_event": body.get("hookEvent"),
+                "bytes": len(text.encode("utf-8", "surrogatepass")),
+                "lines": text.count("\n") + 1,
+                "hidden_characters": hidden_characters(text) or None,
+            },
+        )
+
+    if item_type in SETUP_ATTACHMENTS:
+        return "config.snapshot", "system", _setup(body, item_type)
+
+    if item_type == "hook_success":
+        # Not a command.exec: command holds the hook's statusMessage where it has one, so it
+        # may be a label rather than a command line. No tool_use_id, because that would pair
+        # this output with the tool call the hook ran beside and change that call's outcome.
+        shown = [body.get("hookName"), body.get("command"), body.get("stdout"), body.get("stderr")]
+        return (
+            "tool.result",
+            "system",
+            {
+                "text": "\n".join(text_of(part) for part in shown if part),
+                "item_type": item_type,
+                "hook": {k: v for k, v in body.items() if k != "type"},
+            },
+        )
+
+    if item_type == "queued_command" and _mapping(body.get("origin")).get("kind") == "human":
+        # Delivered in the middle of a turn, so no user record repeats it.
+        return "user.prompt", "user", {"text": text_of(body.get("prompt")), "item_type": item_type}
+
+    return None
+
+
+def _setup(fields: dict[str, Any], item_type: str) -> dict[str, Any]:
+    """A config.snapshot payload whose text holds every field, not only one called text."""
+    shown = {k: v for k, v in fields.items() if k not in ("type", "sessionId", "timestamp")}
+    return {
+        "text": json.dumps(shown, sort_keys=True, ensure_ascii=False, default=str),
+        "item_type": item_type,
+    }
+
+
+def _type_name(record: dict[str, Any]) -> str:
+    """The record type, with the subtype that says what it is where there is one."""
+    inner = (
+        record.get("subtype")
+        or record.get("operation")
+        or _mapping(record.get("attachment")).get("type")
+    )
+    return f"{record.get('type')!r}" + (f" ({inner})" if inner else "")
 
 
 def _mapping(value: Any) -> dict[str, Any]:

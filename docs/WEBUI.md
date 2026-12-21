@@ -135,7 +135,8 @@ approved one text and the model read another. The panel carries one statement it
 let a reader miss: this is not a system prompt. Every agent here assembles its prompt at
 runtime from a base prompt compiled into the product or fetched from the vendor, and that
 part never touches the endpoint, so it is not in the case. What is in the case is everything
-injected into it.
+injected into it. The one known exception is Claude Code: newer versions (seen in 2.1.354) can
+store the system prompt in the transcript, and such a row names `attachment.prompt_snapshot`.
 
 The scope column is the one to read first. `managed` is an administrator's file and applies
 to every user. `project` arrived with a checkout, which means anyone who can open a pull

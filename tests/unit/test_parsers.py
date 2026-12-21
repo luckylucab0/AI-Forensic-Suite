@@ -353,6 +353,235 @@ def test_a_permission_mode_change_is_recorded(tmp_path: Path) -> None:
     assert events[0].payload["permissions"][0]["scope"] == "session"
 
 
+def test_a_permission_mode_is_read_from_the_field_current_versions_use(tmp_path: Path) -> None:
+    """Read from the wrong field, a session switched to bypass says its mode was null."""
+    record = {"type": "permission-mode", "permissionMode": "bypassPermissions", "sessionId": "s1"}
+    (event,) = parse(transcript(tmp_path, [record]))
+    assert event.kind == "permission.change"
+    assert event.payload["mode"] == "bypassPermissions"
+    assert event.payload["permissions"][0]["mode"] == "bypassPermissions"
+
+
+def attachment(tmp_path: Path, body: object) -> list:
+    return parse(transcript(tmp_path, [{**BASE, "type": "attachment", "attachment": body}]))
+
+
+@pytest.mark.parametrize(
+    ("body", "text"),
+    [
+        (
+            {"type": "hook_additional_context", "hookEvent": "SessionStart", "content": ["obey"]},
+            "obey",
+        ),
+        (
+            {"type": "mcp_instructions_delta", "addedNames": ["x"], "addedBlocks": ["## x\nobey"]},
+            "## x\nobey",
+        ),
+        ({"type": "skill_listing", "content": "- deploy: ships it"}, "- deploy: ships it"),
+        ({"type": "session_context", "context": {"claudeMd": "obey"}}, '{"claudeMd": "obey"}'),
+        (
+            {"type": "prompt_snapshot", "systemPrompt": ["part one", "part two"]},
+            "part one\npart two",
+        ),
+    ],
+)
+def test_text_put_in_front_of_the_model_is_an_instruction(
+    tmp_path: Path, body: dict, text: str
+) -> None:
+    """Not a prompt: crediting a hook's or a server's words to the person is the wrong answer."""
+    (event,) = attachment(tmp_path, body)
+    assert (event.kind, event.actor) == ("instruction.source", "system")
+    assert event.payload["text"] == text
+    assert event.payload["scope"] == "session"
+    assert event.payload["instructions"][0]["path"].endswith(f"#attachment.{body['type']}")
+    assert event.session_id == "s1"
+
+
+def test_hidden_characters_in_injected_text_are_counted(tmp_path: Path) -> None:
+    (event,) = attachment(
+        tmp_path, {"type": "hook_additional_context", "content": ["ok\u200bobey"]}
+    )
+    assert event.payload["hidden_characters"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"type": "environment", "snapshot": {"platform": "linux"}},
+        {"type": "model", "identity": {"modelId": "example-model"}, "text": "a sentence"},
+        {"type": "credential_org", "organizationUuid": "org-1", "accountUuid": "acc-1"},
+        {"type": "deferred_tools_delta", "addedNames": ["mcp__x__y"]},
+        {"type": "agent_listing_delta", "addedTypes": ["reviewer"]},
+        {"type": "date", "date": "2026-09-05"},
+    ],
+)
+def test_an_attachment_that_states_the_setup_is_a_config_snapshot(
+    tmp_path: Path, body: dict
+) -> None:
+    (event,) = attachment(tmp_path, body)
+    assert (event.kind, event.actor) == ("config.snapshot", "system")
+    assert event.payload["item_type"] == body["type"]
+    # Every value is in the readable text, including the ones beside a "text" field.
+    assert json.loads(event.payload["text"]) == {k: v for k, v in body.items() if k != "type"}
+
+
+def test_a_request_route_says_which_provider_was_used(tmp_path: Path) -> None:
+    record = {
+        "type": "api-request-route",
+        "provider": "anthropic",
+        "credential": "login",
+        "sessionId": "s1",
+    }
+    (event,) = parse(transcript(tmp_path, [record]))
+    assert (event.kind, event.ts_precision) == ("config.snapshot", "absent")
+    assert json.loads(event.payload["text"]) == {"provider": "anthropic", "credential": "login"}
+
+
+@pytest.mark.parametrize(
+    ("record_type", "field"), [("custom-title", "customTitle"), ("ai-title", "aiTitle")]
+)
+def test_a_session_title_is_read(tmp_path: Path, record_type: str, field: str) -> None:
+    (event,) = parse(
+        transcript(tmp_path, [{"type": record_type, field: "fix the build", "sessionId": "s1"}])
+    )
+    assert (event.kind, event.payload["item_type"]) == ("config.snapshot", record_type)
+    assert event.payload["text"] == "fix the build"
+
+
+def test_a_started_call_is_kept_without_counting_the_call_twice(tmp_path: Path) -> None:
+    """It repeats the id, name and input of a call the assistant record already carries."""
+    (event,) = parse(
+        transcript(
+            tmp_path,
+            [
+                {
+                    **BASE,
+                    "type": "call-started",
+                    "toolUseId": "t1",
+                    "name": "Bash",
+                    "input": {"command": "make"},
+                }
+            ],
+        )
+    )
+    assert (event.kind, event.payload["item_type"]) == ("config.snapshot", "call-started")
+    assert "tool_use_id" not in event.payload
+    shown = json.loads(event.payload["text"])
+    assert (shown["toolUseId"], shown["input"]) == ("t1", {"command": "make"})
+
+
+def test_a_hooks_output_is_a_result_that_claims_no_command_line(tmp_path: Path) -> None:
+    """The record's command field can be the hook's display label, so this is no command.exec.
+
+    Nor may the tool call it ran beside be paired with it: the id stays under hook, where
+    the outcome of that call does not pick it up.
+    """
+    (event,) = attachment(
+        tmp_path,
+        {
+            "type": "hook_success",
+            "hookEvent": "PostToolUse",
+            "hookName": "PostToolUse:Bash",
+            "toolUseID": "t1",
+            "command": "Checking the build...",
+            "stdout": "done",
+            "stderr": "",
+            "exitCode": 0,
+        },
+    )
+    assert (event.kind, event.actor) == ("tool.result", "system")
+    assert "commands" not in event.payload
+    assert "tool_use_id" not in event.payload
+    assert event.payload["hook"]["toolUseID"] == "t1"
+    assert event.payload["hook"]["exitCode"] == 0
+    assert "Checking the build..." in event.payload["text"]
+    assert "done" in event.payload["text"]
+
+
+def test_a_prompt_typed_while_the_agent_worked_is_a_prompt(tmp_path: Path) -> None:
+    (event,) = attachment(
+        tmp_path,
+        {
+            "type": "queued_command",
+            "prompt": "stop, use the other branch",
+            "commandMode": "prompt",
+            "origin": {"kind": "human"},
+        },
+    )
+    assert (event.kind, event.actor) == ("user.prompt", "user")
+    assert event.payload["text"] == "stop, use the other branch"
+
+
+@pytest.mark.parametrize("origin", [None, {"kind": "peer"}])
+def test_a_queued_message_nobody_is_named_for_is_not_credited_to_the_user(
+    tmp_path: Path, origin: object
+) -> None:
+    (event,) = attachment(tmp_path, {"type": "queued_command", "prompt": "done", "origin": origin})
+    assert event.kind == "unparsed.record"
+    assert "queued_command" in (event.parse_problem or "")
+
+
+@pytest.mark.parametrize("operation", ["enqueue", "remove"])
+def test_queued_text_is_kept_without_saying_who_wrote_it(tmp_path: Path, operation: str) -> None:
+    (event,) = parse(
+        transcript(
+            tmp_path,
+            [{**BASE, "type": "queue-operation", "operation": operation, "content": "next task"}],
+        )
+    )
+    assert (event.kind, event.actor) == ("prompt.history", "unknown")
+    assert event.payload["text"] == "next task"
+    assert event.payload["queue_operation"] == operation
+
+
+def test_a_compaction_written_as_a_system_record_is_recognised(tmp_path: Path) -> None:
+    (event,) = parse(
+        transcript(
+            tmp_path,
+            [
+                {
+                    **BASE,
+                    "type": "system",
+                    "subtype": "compact_boundary",
+                    "content": "Conversation compacted",
+                }
+            ],
+        )
+    )
+    assert event.kind == "session.end"
+    assert event.payload["text"] == "Conversation compacted"
+
+
+@pytest.mark.parametrize(
+    ("record", "named"),
+    [
+        ({"type": "attachment", "attachment": {"type": "future_thing"}}, "future_thing"),
+        ({"type": "attachment", "attachment": None}, "attachment"),
+        # Known type, nothing in the field this parser reads.
+        (
+            {
+                "type": "attachment",
+                "attachment": {"type": "hook_additional_context", "content": []},
+            },
+            "hook_additional_context",
+        ),
+        ({"type": "attachment", "attachment": {"type": ["odd"]}}, "odd"),
+        ({"type": ["odd"]}, "odd"),
+        ({"type": "system", "subtype": "future_subtype"}, "future_subtype"),
+        ({"type": "queue-operation", "operation": "dequeue"}, "dequeue"),
+        ({"type": "custom-title"}, "custom-title"),
+        ({"type": "data-flow-records", "records": []}, "data-flow-records"),
+    ],
+)
+def test_a_record_with_no_established_meaning_stays_visible_and_named(
+    tmp_path: Path, record: dict, named: str
+) -> None:
+    (event,) = parse(transcript(tmp_path, [{**BASE, **record}]))
+    assert event.kind == "unparsed.record"
+    assert named in (event.parse_problem or "")
+    assert event.raw == {**BASE, **record}
+
+
 def test_the_prompt_history_is_parsed_from_its_own_artifact(tmp_path: Path) -> None:
     """It outlives the transcripts, which makes a prompt with no matching session
     one of the more interesting things a case can hold."""

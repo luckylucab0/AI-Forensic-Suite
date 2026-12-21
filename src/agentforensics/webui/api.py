@@ -920,7 +920,9 @@ def instructions(case: Case) -> dict[str, Any]:
             "skills, commands, output styles, rules, steering files and hook scripts. It is "
             "not a system prompt. Every agent here builds its prompt at runtime from a base "
             "prompt that is compiled into the product or fetched from the vendor, and that "
-            "part is not on the endpoint and is not in this case. Assembly order is the "
+            "part is not on the endpoint and is not in this case. One exception: newer Claude "
+            "Code versions can store the system prompt in the transcript, and such a row "
+            "names attachment.prompt_snapshot. Assembly order is the "
             "agent's own behaviour, so the grouping below is presentation and not a claim "
             "about which file won. Each row's whole text is at /api/events/<event_id>."
         ),

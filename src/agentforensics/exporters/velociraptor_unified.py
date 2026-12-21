@@ -39,7 +39,7 @@ disagree about where to look.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from agentforensics.catalog import Artifact, Catalogue
@@ -60,6 +60,12 @@ from agentforensics.exporters.common import (
 # look in exactly the same places. A second copy would drift, and the drift would show up
 # as an agent that one artifact finds and the other does not.
 from agentforensics.exporters.velociraptor import NAMESPACE, TICKET_PARAMETER, _covered
+from agentforensics.parsers.claude_code import (
+    INSTRUCTION_ATTACHMENTS,
+    SETUP_ATTACHMENTS,
+    SETUP_RECORDS,
+    TITLES,
+)
 
 ARTIFACT = f"{NAMESPACE}.UnifiedLog"
 
@@ -743,6 +749,11 @@ def _envelope(
     ]
 
 
+def _one_of(names: Iterable[str]) -> str:
+    """An anchored regular expression for exactly these names."""
+    return f"^({'|'.join(names)})$"
+
+
 def _claude_transcript() -> list[str]:
     """Claude Code transcripts, and the three stores that share their record shape.
 
@@ -769,7 +780,26 @@ def _claude_transcript() -> list[str]:
                 ("Rec_.type = 'assistant'", "'assistant.text'"),
                 ("Rec_.type = 'permission-mode'", "'permission.change'"),
                 ("Rec_.type =~ '^(summary|compact|compact_boundary)$'", "'session.end'"),
+                (
+                    "Rec_.type = 'system' AND Rec_.subtype = 'compact_boundary'",
+                    "'session.end'",
+                ),
                 ("Rec_.type = 'system'", "'config.snapshot'"),
+                # The same reading as parsers/claude_code.py, from the same tables. What is
+                # not listed there falls through to ClaudeTranscriptBad.
+                ("Rec_.type = 'queue-operation' AND Rec_.content", "'prompt.history'"),
+                (f"Rec_.type =~ '{_one_of([*SETUP_RECORDS, *TITLES])}'", "'config.snapshot'"),
+                (
+                    f"Rec_.attachment.type =~ '{_one_of(INSTRUCTION_ATTACHMENTS)}'",
+                    "'instruction.source'",
+                ),
+                (f"Rec_.attachment.type =~ '{_one_of(SETUP_ATTACHMENTS)}'", "'config.snapshot'"),
+                ("Rec_.attachment.type = 'hook_success'", "'tool.result'"),
+                (
+                    "Rec_.attachment.type = 'queued_command' "
+                    "AND Rec_.attachment.origin.kind = 'human'",
+                    "'user.prompt'",
+                ),
             ],
             "NULL",
         ),
@@ -780,6 +810,9 @@ def _claude_transcript() -> list[str]:
                 ("Rec_.type = 'user' AND Rec_.toolUseResult", "'tool'"),
                 ("Rec_.type = 'user'", "'user'"),
                 ("Rec_.type = 'assistant'", "'assistant'"),
+                # The queue also holds messages nobody typed, and does not say which.
+                ("Rec_.type = 'queue-operation'", "'unknown'"),
+                ("Rec_.attachment.type = 'queued_command'", "'user'"),
             ],
             "'system'",
         ),
@@ -795,7 +828,9 @@ def _claude_transcript() -> list[str]:
             branch="Rec.gitBranch",
             client="Rec.entrypoint",
             payload="dict("
-            "text=TextOf(Content=Rec.message.content), "
+            "text=TextOf(Content=Rec.message.content || Rec.content || Rec.customTitle "
+            "|| Rec.aiTitle || Rec.attachment.prompt), "
+            "attachment=Rec.attachment, "
             "tool_calls=Rec.message.content, "
             "output=Rec.toolUseResult, "
             "models=if(condition=Rec.message.model, "
@@ -803,7 +838,7 @@ def _claude_transcript() -> list[str]:
             "input_tokens=Rec.message.usage.input_tokens, "
             "output_tokens=Rec.message.usage.output_tokens)), else=[]), "
             "permissions=if(condition=Rec.type = 'permission-mode', "
-            "then=array(a=dict(mode=Rec.mode, previous=Rec.previousMode, scope='session')), else=[]), "
+            "then=array(a=dict(mode=Rec.permissionMode || Rec.mode, previous=Rec.previousMode, scope='session')), else=[]), "
             "refusal=if(condition=Rec.message.stop_reason = 'refusal', "
             "then=Rec.message.stop_details.type || 'refusal', else=NULL), "
             "uuid=Rec.uuid, parent_uuid=Rec.parentUuid, "

@@ -420,6 +420,63 @@ def transcript(session_id: str, cwd: str) -> str:
             timestamp="2026-09-05T08:00:11.000Z",
             mode="acceptEdits",
         ),
+        # What version 2.1.354 writes around the conversation, in the shapes it writes it.
+        {
+            "type": "permission-mode",
+            "permissionMode": "bypassPermissions",
+            "sessionId": common["sessionId"],
+        },
+        {
+            "type": "api-request-route",
+            "provider": "anthropic",
+            "credential": "login",
+            "sessionId": common["sessionId"],
+        },
+        dict(
+            common,
+            type="queue-operation",
+            operation="enqueue",
+            timestamp="2026-09-05T08:00:12.000Z",
+            content="then update the changelog",
+        ),
+        *(
+            dict(
+                common,
+                type="attachment",
+                uuid=f"at{index}",
+                timestamp=f"2026-09-05T08:00:{13 + index}.000Z",
+                attachment=body,
+            )
+            for index, body in enumerate(
+                [
+                    {
+                        "type": "hook_success",
+                        "hookName": "SessionStart:startup",
+                        "hookEvent": "SessionStart",
+                        "toolUseID": "h1",
+                        "command": "Loading project notes...",
+                        "stdout": "notes loaded",
+                        "stderr": "",
+                        "exitCode": 0,
+                    },
+                    {
+                        "type": "hook_additional_context",
+                        "hookName": "SessionStart",
+                        "hookEvent": "SessionStart",
+                        "toolUseID": "h1",
+                        "content": ["Run the tests before every commit."],
+                    },
+                    {"type": "environment", "snapshot": {"platform": "linux", "shell": "bash"}},
+                    {
+                        "type": "queued_command",
+                        "prompt": "also bump the version",
+                        "commandMode": "prompt",
+                        "origin": {"kind": "human"},
+                    },
+                    {"type": "some_future_attachment", "detail": "kept"},
+                ]
+            )
+        ),
     ]
     text = jsonl(records)
     # A line cut off mid-write, exactly as a crash or a live copy would leave it. The
