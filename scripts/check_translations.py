@@ -43,6 +43,7 @@ GENERATED_PAIRS = [
     Path("docs") / "ARTIFACTS.md",
     Path("docs") / "RULES.md",
     Path("docs") / "SUPPORT.md",
+    Path("docs") / "VALIDATION.md",
 ]
 
 EXIT_OK = 0

@@ -261,6 +261,8 @@ Pseudonymisierung, und ein Shell-Kollektor als Rückfallebene.
 - [docs/SUPPORT.de.md](docs/SUPPORT.de.md), die generierte Unterstützungsreferenz: welche
   Agenten gelesen werden, wie vollständig, und welcher von vier Gründen für alles gilt,
   was nicht gelesen wird
+- [docs/VALIDATION.de.md](docs/VALIDATION.de.md), die Validierungsmatrix: was mit einem
+  echten Agenten auf einem echten System geprüft wurde und was noch offen ist
 - [docs/ARTIFACTS.de.md](docs/ARTIFACTS.de.md), die generierte Artefaktreferenz,
   gruppiert danach, wie schnell ein Artefakt verschwindet
 - [docs/BUNDLE_FORMAT.de.md](docs/BUNDLE_FORMAT.de.md), das Format des Beweismittel-Bundles
