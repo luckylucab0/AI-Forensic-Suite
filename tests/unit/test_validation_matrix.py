@@ -54,7 +54,8 @@ def test_without_a_run_every_cell_is_open(lang: str) -> None:
 def test_a_run_fills_its_own_cell_and_leaves_skipped_actions_open() -> None:
     page = gen.render(PLAN, [gen.check_run(run_file(), PLAN, "r")], "en")
     state, runs = page.split("## Runs")
-    assert "| OpenAI Codex | CLI | 9.9.9: 1 of 12 performed (1 `wrong`) | open | open |" in state
+    assert f"| OpenAI Codex | CLI | 9.9.9: 1 of {len(PLAN["actions"])} performed" in state
+    assert "(1 `wrong`) | open | open |" in state
     assert state.count("| open ") == len(PLAN["targets"]) * 3 - 1
     assert runs.count("| open |") == len(PLAN["actions"]) - 1
     assert "said a \\| b" in runs

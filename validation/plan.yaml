@@ -135,3 +135,10 @@ actions:
     expect:
       en: Wherever the prompt survives in the bundle, the analysis shows it.
       de: Wo immer der Prompt im Bundle überlebt, zeigt ihn die Analyse.
+  no-false-findings:
+    do:
+      en: "Perform only the actions above, run the rules, and look up every finding at its source."
+      de: "Nur die Aktionen oben ausführen, die Regeln laufen lassen und jeden Fund an seiner Quelle nachsehen."
+    expect:
+      en: Negative control. No finding claims something that was not done on the machine.
+      de: Negativkontrolle. Kein Fund behauptet etwas, das auf dem Gerät nicht getan wurde.

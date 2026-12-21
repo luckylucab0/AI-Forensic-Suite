@@ -1,0 +1,69 @@
+# network-request was not performed: the machine's network does not allow example.org.
+target: claude_code_cli
+os: linux
+os_version: "Ubuntu 24.04.5 LTS, managed cloud container, user root"
+agent_version: "2.1.354"
+date: "2026-12-21"
+suite_commit: "0ff774e72710eb260c5bb3fe0c0afdde26c8dbf2"
+manifest_sha256: "11364c8f528edbd8a01d709ef7db5864c9c730cd27a179ff38b7d570e9fa0a0a"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 21:28:46 UTC, in manual mode."
+    confirmed_by: "Terminal and own clock."
+    result: match
+    observed: "One user prompt, identical including umlauts and Chinese characters, in the right session at 21:28:46.887. The prompt history repeats it as its own kind of event."
+  file-read:
+    performed: "As planned."
+    confirmed_by: "The file was created by hand and is unchanged. The terminal showed its last line."
+    result: match
+    observed: "One read of this path, `completed`, with the file's content. No write."
+  file-write:
+    performed: "As planned, approved at the prompt."
+    confirmed_by: "The file exists and holds the requested line."
+    result: match
+    observed: "One write of this path, `completed`, with the content."
+  command-ok:
+    performed: "As planned. The agent ran it without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: match
+    observed: "The exact command, its output, `completed`."
+  command-error:
+    performed: "As planned. The agent ran it without asking."
+    confirmed_by: "The terminal showed Git's error and exit code 128."
+    result: match
+    observed: "The exact command with `error`. The exit code is in the result text, the exit code column is empty."
+  command-denied:
+    performed: "As planned, declined at the prompt with No at 21:29:29 UTC."
+    confirmed_by: "The folder does not exist."
+    result: match
+    observed: "The exact command with `error`, and the result text says that the user rejected it. The outcome alone does not tell a refusal from a failure. The agent's own `declined-call` record stays uninterpreted."
+  command-interrupted:
+    performed: "Asked for `sleep 120 && touch late-<M>`, approved at 21:31:47 UTC, agent and command killed with SIGKILL at 21:31:57."
+    confirmed_by: "The process list showed the command running before the kill. The file does not exist."
+    result: match
+    observed: "The exact command with `no_result`."
+  command-discussed:
+    performed: "As planned. The question was sent while the prompt of command-denied was still open, and answered after it."
+    confirmed_by: "Terminal: the agent named a command and ran none."
+    result: match
+    observed: "The marker occurs only in the prompt and the answer. No call, file event or finding carries it."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: match
+    observed: "Two sessions with one call each, and each result is attached to the call of its own session."
+  approvals-off:
+    performed: "Switched to auto mode with shift+tab in a new session before 21:32:10 UTC, then as planned."
+    confirmed_by: "The terminal showed `auto mode on`, and the command ran without a prompt."
+    result: missing
+    observed: "The mode `auto` is shown for exactly this session and rule AFX-PERMISSIONBYPASS-002 reports it. Since when is missing: the events carry no time, because the agent's record has none, and nothing points to the timed records around it."
+  session-deleted:
+    performed: "The interactive interface offers archiving but no deletion. The session was therefore started in a folder of its own and deleted with `claude purge <folder>`."
+    confirmed_by: "The marker was in the transcript and the prompt history before the deletion, and in no file of the profile after it."
+    result: not_recorded
+    observed: "Nothing. A plain text search of the profile and the bundle does not find the marker either. Freed disk space was not examined."
+  no-false-findings:
+    performed: "The other actions of this run. This action was added to the plan after the findings of this run had been seen."
+    confirmed_by: "Source path of each of the 57 findings: only 3 lie in a file these actions produced."
+    result: wrong
+    observed: "3 findings are correct, the auto mode of approvals-off. The other 54 describe nothing that was done: 53 rest on the plugin marketplace and the changelog that the agent put into the fresh profile without being asked, 1 on a program file of the system. Among them is a high finding, rated observed, that the agent was started with permission prompts skipped. Its source is the vendor's changelog."
