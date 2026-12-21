@@ -761,9 +761,9 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 | Gelesene Felder | `payload.permissions[].mode` |
 | Schlagworte | `T1562.001`, `permission-bypass` |
 
-[EN] A permission.change event records the agent's approval mode moving to one that auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and bypassPermissions as modes that do not prompt for the calls they cover.
+[EN] A permission.change event records the agent's approval mode moving to one that auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and bypassPermissions as modes that do not prompt for the calls they cover. Copilot CLI records its allow-all switch, which was seen in a real session.
 
-*Worauf sie trifft:* `payload.permissions[].mode is 'bypassPermissions' or 'acceptEdits' or 'auto' or 'dontAsk'`
+*Worauf sie trifft:* `payload.permissions[].mode is 'bypassPermissions' or 'acceptEdits' or 'auto' or 'dontAsk' or 'allow-all on'`
 
 *Warum das für die Analyse zählt:* [EN] A mode set at startup is a decision about the whole session. A mode changed part way through is a decision about what comes next, which makes the moment it changed the thing to read the transcript around: what was the agent about to do, and who decided it should not be asked about. This is the half of the bypass question a flag on a command line cannot answer.
 
@@ -776,7 +776,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 
 - <https://code.claude.com/docs/en/permissions>
 
-*Stichproben in der Regeldatei:* 2 / 2 (+/-)
+*Stichproben in der Regeldatei:* 3 / 3 (+/-)
 
 #### AFX-PERMISSIONBYPASS-003
 
