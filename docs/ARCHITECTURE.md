@@ -425,6 +425,13 @@ that record a case with no findings and a case nobody scanned look identical, an
 opposite conclusions. It is the same rule the collection side follows for a glob it declined
 to search.
 
+Matches in public text an agent downloads for itself, such as a plugin marketplace's
+catalogue or the vendor's changelog, are counted per rule and set aside instead of being
+reported as findings. `afx scan --include-reference-copies` reports them. An installed
+plugin is a different file and is scanned as usual. The list is `REFERENCE_COPIES` in
+`rules/engine.py`, and [ADR 0046](adr/0046-a-match-in-a-reference-copy-is-counted-not-reported.md)
+says why.
+
 ### Evidence levels
 
 Every finding carries a level that says how far the evidence supports its title. It is a

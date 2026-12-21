@@ -930,7 +930,12 @@ def cmd_scan(args: argparse.Namespace) -> int:
         return EXIT_ERROR
 
     try:
-        report = run_scan(case, rules, store=not args.no_store)
+        report = run_scan(
+            case,
+            rules,
+            store=not args.no_store,
+            include_reference_copies=args.include_reference_copies,
+        )
     except (OSError, CaseError) as exc:
         _write(sys.stderr, f"scan: {exc}")
         return EXIT_ERROR
@@ -1001,6 +1006,7 @@ def _scan_json(report: ScanReport) -> dict[str, object]:
         # result a statement rather than an absence.
         "rules_that_matched_nothing": report.silent,
         "events_no_rule_applied": report.events_no_rule_applied,
+        "set_aside": report.set_aside,
         "findings": [
             {
                 "finding_id": finding.finding_id,
@@ -1322,6 +1328,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="do not write the findings into the case. For trying a rule out against a "
         "case somebody else will read later.",
+    )
+    scan.add_argument(
+        "--include-reference-copies",
+        action="store_true",
+        help="report matches in public text the agent downloaded for itself, such as a "
+        "plugin marketplace's catalogue, as findings. Default: count them only.",
     )
     scan.add_argument("--json", action="store_true", help="machine-readable report on stdout")
     scan.set_defaults(func=cmd_scan)

@@ -2637,7 +2637,10 @@ function renderFindingsPanel(){
     +'the events it rests on. A finding an analyst cannot open the evidence for is an '
     +'opinion, so every row here links to its events. <b>Observed</b>: the artifact shows it. '
     +'<b>Inferred</b>: concluded from the artifact, not proven by it. <b>Corroborated</b>: an '
-    +'examiner recorded an independent source.');
+    +'examiner recorded an independent source.'
+    +(data.reference_copy_events?' '+fmtInt(data.reference_copy_events)+' events are public text '
+      +'the agent downloaded for itself, such as a plugin marketplace. Matches in them are listed '
+      +'only after <code>afx scan --include-reference-copies</code>.':''));
 
   const all=data.findings||[];
   const bySev={};

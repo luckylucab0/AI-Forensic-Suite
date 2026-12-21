@@ -471,6 +471,13 @@ gelaufen ist. Ohne diese Aufzeichnung sehen ein Fall ohne Funde und ein Fall, de
 gescannt hat, gleich aus, und das sind entgegengesetzte Schlüsse. Es ist dieselbe Regel,
 der die Sammelseite für ein Glob folgt, das sie nicht durchsucht hat.
 
+Treffer in öffentlichem Text, den ein Agent für sich selbst herunterlädt, etwa im Katalog
+eines Plugin-Marketplace oder im Changelog des Herstellers, werden pro Regel gezählt und
+beiseitegelegt statt als Funde gemeldet. `afx scan --include-reference-copies` meldet sie.
+Ein installiertes Plugin ist eine andere Datei und wird normal gescannt. Die Liste ist
+`REFERENCE_COPIES` in `rules/engine.py`, die Begründung steht in
+[ADR 0046](adr/0046-a-match-in-a-reference-copy-is-counted-not-reported.md).
+
 ### Evidenzstufen
 
 Jeder Fund trägt eine Stufe, die sagt, wie weit die Beweise seinen Titel stützen. Das ist
