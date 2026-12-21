@@ -47,7 +47,8 @@ Für ein Gerät und eine Benutzerin oder einen Benutzer:
 - Was dem Agenten vorgegeben war: die Anweisungsdateien, Skills, Commands, Output Styles,
   Regeln und Hook-Skripte, die in Kraft waren, in welchem Scope, und welche davon Zeichen
   verbergen, die ein Prüfer nicht sehen kann. Nicht der Basisprompt des Herstellers, der
-  zur Laufzeit gebaut wird und den Endpunkt nie berührt
+  zur Laufzeit gebaut wird und den Endpunkt, ausser in neueren Claude-Code-Transkripten,
+  nie berührt
 - Wurde der Agent durch eingeschleuste Anweisungen manipuliert
 
 Jede Antwort ist auf eine Quelldatei, einen Hash und eine Zeilen- oder Byte-Position

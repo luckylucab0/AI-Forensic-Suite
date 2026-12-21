@@ -144,7 +144,9 @@ genau darum geht es: ein Mensch hat einen Text genehmigt und das Modell hat eine
 gelesen. Eine Aussage lässt die Ansicht niemanden übersehen: das ist kein Systemprompt. Jeder
 Agent hier baut seinen Prompt zur Laufzeit aus einem Basisprompt, der ins Produkt kompiliert
 ist oder vom Hersteller geholt wird, und dieser Teil berührt den Endpunkt nie, liegt also
-nicht im Fall. Im Fall liegt alles, was hineininjiziert wird.
+nicht im Fall. Im Fall liegt alles, was hineininjiziert wird. Die eine bekannte Ausnahme ist
+Claude Code: neuere Versionen (gesehen in 2.1.354) können den Systemprompt im Transkript
+ablegen, und eine solche Zeile nennt `attachment.prompt_snapshot`.
 
 Die Scope-Spalte liest man zuerst. `managed` ist die Datei einer Administration und gilt für
 jeden Benutzer. `project` kam mit einem Checkout, was heisst: wer einen Pull Request öffnen
