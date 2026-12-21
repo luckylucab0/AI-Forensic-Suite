@@ -2046,7 +2046,10 @@ def build_registry_bundle(root: Path) -> dict:
             },
             sort_keys=True,
         ).encode()
-        bundle_path = "files/registry/" + key.replace("\\", "/") + ".json"
+        # Lower case because the two keys spell SOFTWARE differently, and on a filesystem
+        # that ignores case the second would land in the first one's directory, leaving
+        # the manifest naming a path that is not the one on disk.
+        bundle_path = "files/registry/" + key.replace("\\", "/").lower() + ".json"
         path = root / bundle_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(document)
