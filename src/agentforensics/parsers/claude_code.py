@@ -107,6 +107,7 @@ class ClaudeCodeParser:
     # ------------------------------------------------------------- transcripts
 
     def _transcript(self, context: ParseContext) -> Iterator[Event]:
+        prompt_mode = None
         for line in iter_lines(context.local_path):
             if not line.ok:
                 yield unparsed(
@@ -118,9 +119,13 @@ class ClaudeCodeParser:
                     host=context.host,
                 )
                 continue
-            yield from self._record(context, line, line.value)
+            yield from self._record(context, line, line.value, prompt_mode)
+            if line.value.get("type") == "user":
+                prompt_mode = line.value.get("permissionMode") or prompt_mode
 
-    def _record(self, context: ParseContext, line: Line, record: dict[str, Any]) -> Iterator[Event]:
+    def _record(
+        self, context: ParseContext, line: Line, record: dict[str, Any], prompt_mode: Any = None
+    ) -> Iterator[Event]:
         ts, precision, note = normalise_ts(record.get("timestamp"))
         common: dict[str, Any] = {
             "ts_utc": ts,
@@ -163,6 +168,20 @@ class ClaudeCodeParser:
                         **common,
                     )
                 return
+            mode = record.get("permissionMode")
+            if mode and mode != prompt_mode:
+                # A permission-mode record has no time. The prompt does, so the first one
+                # under another mode is the earliest time the transcript has for the change.
+                yield Event(
+                    kind="permission.change",
+                    provenance=context.provenance(f"{line.locator}#mode"),
+                    agent=self.name,
+                    raw=record,
+                    actor="user",
+                    payload=_mode_change(mode, prompt_mode),
+                    parse_problem=note,
+                    **common,
+                )
             yield Event(
                 kind="user.prompt",
                 provenance=context.provenance(line.locator),
@@ -192,16 +211,7 @@ class ClaudeCodeParser:
                 agent=self.name,
                 raw=record,
                 actor="user",
-                payload={
-                    "permissions": [
-                        {
-                            "mode": mode,
-                            "previous": record.get("previousMode"),
-                            "scope": "session",
-                        }
-                    ],
-                    "mode": mode,
-                },
+                payload=_mode_change(mode, record.get("previousMode")),
                 parse_problem=note,
                 **common,
             )
@@ -536,6 +546,13 @@ class ClaudeCodeParser:
                 payload={"text": text_of(record.get("display"))},
                 parse_problem=note,
             )
+
+
+def _mode_change(mode: Any, previous: Any) -> dict[str, Any]:
+    return {
+        "permissions": [{"mode": mode, "previous": previous, "scope": "session"}],
+        "mode": mode,
+    }
 
 
 def _metadata(

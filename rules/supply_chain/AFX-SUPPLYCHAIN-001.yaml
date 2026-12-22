@@ -1,11 +1,13 @@
 id: AFX-SUPPLYCHAIN-001
 pack: supply_chain
-title: An MCP server was launched from a package fetched at start time
+title: An MCP server is set up to run from a package fetched at start time
 severity: medium
 claim: conclusion
 description: >
   A configuration snapshot or a command starts an MCP server through a runner that
   downloads the package as it launches it: npx -y, uvx, pipx run, bunx or the equivalent.
+  Whether the server came up is not part of the match: a log line saying that the runner was
+  not found names the same setup.
 rationale: >
   An MCP server is code the agent loads and a tool surface the agent will call, so what it
   is matters as much as what it does. A runner that fetches at start time means the code is
