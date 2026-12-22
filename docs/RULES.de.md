@@ -1068,7 +1068,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 
 #### AFX-PROMPTINJECTION-003
 
-**A project instruction file arrived with the work rather than with the project**
+**A project instruction file was in effect, or was written during the session**
 
 | | |
 | --- | --- |
@@ -1080,7 +1080,7 @@ Ob der Agent durch Anweisungen manipuliert wurde, die er gelesen hat, statt durc
 | Gelesene Felder | `kind`, `payload.files[].path`, `payload.instructions[].scope` |
 | Schlagworte | `prompt-injection`, `T1547`, `persistence` |
 
-[EN] An instruction file was written or changed during the session, or one was read from a path outside the working directory the agent reported. Instruction files are the ones an agent loads and obeys: CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, the files under .cursor/rules and .github/instructions, and an MCP configuration.
+[EN] An instruction file was written or changed during the session, or one that belongs to the project was in effect. Who put it there is not established. Instruction files are the ones an agent loads and obeys: CLAUDE.md, AGENTS.md, GEMINI.md, .cursorrules, .windsurfrules, the files under .cursor/rules and .github/instructions, and an MCP configuration.
 
 *Worauf sie trifft:* `(kind is 'file.write' or 'memory.write' and payload.files[].path matches path **/CLAUDE.md or **/CLAUDE.local.md or **/AGENTS.md or **/GEMINI.md or **/.cursorrules or **/.windsurfrules or **/.cursor/rules/** or **/.github/copilot-instructions.md or **/.github/instructions/** or **/.kiro/steering/** or **/.mcp.json or **/mcp.json or **/claude_desktop_config.json or payload.instructions[].scope is 'project' or 'local')`
 
@@ -1479,7 +1479,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 
 #### AFX-SUPPLYCHAIN-001
 
-**An MCP server was launched from a package fetched at start time**
+**An MCP server is set up to run from a package fetched at start time**
 
 | | |
 | --- | --- |
@@ -1491,7 +1491,7 @@ Code, den der Agent geladen hat, und Code, der so konfiguriert ist, dass er ohne
 | Gelesene Felder | `event_text` |
 | Schlagworte | `T1195`, `T1072`, `supply-chain` |
 
-[EN] A configuration snapshot or a command starts an MCP server through a runner that downloads the package as it launches it: npx -y, uvx, pipx run, bunx or the equivalent.
+[EN] A configuration snapshot or a command starts an MCP server through a runner that downloads the package as it launches it: npx -y, uvx, pipx run, bunx or the equivalent. Whether the server came up is not part of the match: a log line saying that the runner was not found names the same setup.
 
 *Worauf sie trifft:* `(event_text matches /\buvx\b/ or /\bpipx\s+run\b/ or /\bbunx\b/ or event_text matches /\bnpx\b/ and event_text matches /(?:^\|[\s,=])(?:-y\|--yes)(?:$\|[\s,])/ or event_text matches /\bdeno\s+run\b[^\n]*\b--allow-(?:all\|run\|net)\b/)`
 

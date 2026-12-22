@@ -362,6 +362,30 @@ def test_a_permission_mode_is_read_from_the_field_current_versions_use(tmp_path:
     assert event.payload["permissions"][0]["mode"] == "bypassPermissions"
 
 
+def test_the_first_prompt_under_another_mode_dates_the_change(tmp_path: Path) -> None:
+    """The permission-mode record has no time, so since when a mode applied comes from here."""
+
+    def prompt(second: int, mode: str | None) -> dict:
+        record = {
+            **BASE,
+            "type": "user",
+            "timestamp": f"2026-09-05T08:00:{second:02d}.000Z",
+            "message": {"role": "user", "content": "go"},
+        }
+        return {**record, "permissionMode": mode} if mode else record
+
+    records = [prompt(1, "default"), prompt(2, "auto"), prompt(3, None), prompt(4, "auto")]
+    events = parse(transcript(tmp_path, records))
+    changes = [e for e in events if e.kind == "permission.change"]
+    assert [
+        (e.ts_utc, e.payload["mode"], e.payload["permissions"][0]["previous"]) for e in changes
+    ] == [
+        ("2026-09-05T08:00:01.000000Z", "default", None),
+        ("2026-09-05T08:00:02.000000Z", "auto", "default"),
+    ]
+    assert len([e for e in events if e.kind == "user.prompt"]) == 4
+
+
 def attachment(tmp_path: Path, body: object) -> list:
     return parse(transcript(tmp_path, [{**BASE, "type": "attachment", "attachment": body}]))
 
