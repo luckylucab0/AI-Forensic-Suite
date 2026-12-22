@@ -1,6 +1,6 @@
 id: AFX-PERMISSIONBYPASS-002
 pack: permission_bypass
-title: The approval mode was changed mid-session to one that stops asking
+title: The approval mode was set to one that stops asking
 severity: high
 claim: record
 description: >

@@ -3634,7 +3634,7 @@ function relPath(p,cwd){
 function toolSummary(name,input,cwd){
   if(!input||typeof input!=='object')return '';
   switch(name){
-    case 'Bash':return firstLine(input.command);
+    case 'Bash':case 'PowerShell':return firstLine(input.command);
     case 'Read':return relPath(input.file_path,cwd)+(input.offset?` (offset ${input.offset})`:'');
     case 'Edit':case 'MultiEdit':case 'Write':return relPath(input.file_path,cwd);
     case 'Grep':return `"${input.pattern}"`+(input.path?` in ${relPath(input.path,cwd)}`:'')+(input.glob?` (${input.glob})`:'');

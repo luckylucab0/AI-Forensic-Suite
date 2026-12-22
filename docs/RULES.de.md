@@ -749,7 +749,7 @@ Sicherheitskontrollen, die abgeschaltet wurden, nicht Kontrollen, die versagt ha
 
 #### AFX-PERMISSIONBYPASS-002
 
-**The approval mode was changed mid-session to one that stops asking**
+**The approval mode was set to one that stops asking**
 
 | | |
 | --- | --- |

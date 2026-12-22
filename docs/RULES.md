@@ -747,7 +747,7 @@ A command line starts an agent with the flag that skips permission prompts, or w
 
 #### AFX-PERMISSIONBYPASS-002
 
-**The approval mode was changed mid-session to one that stops asking**
+**The approval mode was set to one that stops asking**
 
 | | |
 | --- | --- |
