@@ -1,6 +1,6 @@
 # Generated from the artifact catalogue. Do not edit by hand:
 # run `afx export-collection` and commit the result.
-# Catalogue digest: 92f793851e33
+# Catalogue digest: f73d33e7e711
 #
 # An empty result from this rule means the paths it searched held nothing. It does
 # not mean the host is clean. Unverified catalogue entries, relocated data trees and
@@ -668,6 +668,7 @@ sources:
     copilot,copilot.agents_skills_hooks,C:/Users/*/.copilot/hooks/**
     copilot,copilot.agents_skills_hooks,C:/Users/*/.copilot/skills/**
     copilot,copilot.cache,C:/Users/*/AppData/Local/copilot/**
+    copilot,copilot.command_history,C:/Users/*/.copilot/command-history-state.json
     copilot,copilot.command_history,C:/Users/*/.copilot/command-history-state/**
     copilot,copilot.config_json,C:/Users/*/.copilot/config.json
     copilot,copilot.extensions_and_plugins,C:/Users/*/.copilot/extensions/**
@@ -849,6 +850,7 @@ sources:
     gemini_cli,gemini_cli.chats,C:/Users/*/.gemini/sessions/**
     gemini_cli,gemini_cli.chats,C:/Users/*/.gemini/tmp/*/chats/**
     gemini_cli,gemini_cli.commands,C:/Users/*/.gemini/commands/**/*.toml
+    gemini_cli,gemini_cli.credentials,C:/Users/*/.gemini/gemini-credentials.json
     gemini_cli,gemini_cli.credentials,C:/Users/*/.gemini/oauth_creds.json
     gemini_cli,gemini_cli.google_accounts,C:/Users/*/.gemini/google_accounts.json
     gemini_cli,gemini_cli.home_tree,C:/Users/*/.gemini/**
@@ -2917,7 +2919,9 @@ sources:
     copilot,copilot.cache,/Users/*/Library/Caches/copilot/**
     copilot,copilot.cache,/var/root/.cache/copilot/**
     copilot,copilot.cache,/var/root/Library/Caches/copilot/**
+    copilot,copilot.command_history,/Users/*/.copilot/command-history-state.json
     copilot,copilot.command_history,/Users/*/.copilot/command-history-state/**
+    copilot,copilot.command_history,/var/root/.copilot/command-history-state.json
     copilot,copilot.command_history,/var/root/.copilot/command-history-state/**
     copilot,copilot.config_json,/Users/*/.copilot/config.json
     copilot,copilot.config_json,/var/root/.copilot/config.json
@@ -3393,7 +3397,9 @@ sources:
     gemini_cli,gemini_cli.chats,/var/root/.gemini/tmp/*/chats/**
     gemini_cli,gemini_cli.commands,/Users/*/.gemini/commands/**/*.toml
     gemini_cli,gemini_cli.commands,/var/root/.gemini/commands/**/*.toml
+    gemini_cli,gemini_cli.credentials,/Users/*/.gemini/gemini-credentials.json
     gemini_cli,gemini_cli.credentials,/Users/*/.gemini/oauth_creds.json
+    gemini_cli,gemini_cli.credentials,/var/root/.gemini/gemini-credentials.json
     gemini_cli,gemini_cli.credentials,/var/root/.gemini/oauth_creds.json
     gemini_cli,gemini_cli.google_accounts,/Users/*/.gemini/google_accounts.json
     gemini_cli,gemini_cli.google_accounts,/var/root/.gemini/google_accounts.json
@@ -6180,7 +6186,9 @@ sources:
     copilot,copilot.cache,/home/*/Library/Caches/copilot/**
     copilot,copilot.cache,/root/.cache/copilot/**
     copilot,copilot.cache,/root/Library/Caches/copilot/**
+    copilot,copilot.command_history,/home/*/.copilot/command-history-state.json
     copilot,copilot.command_history,/home/*/.copilot/command-history-state/**
+    copilot,copilot.command_history,/root/.copilot/command-history-state.json
     copilot,copilot.command_history,/root/.copilot/command-history-state/**
     copilot,copilot.config_json,/home/*/.copilot/config.json
     copilot,copilot.config_json,/root/.copilot/config.json
@@ -6621,7 +6629,9 @@ sources:
     gemini_cli,gemini_cli.chats,/root/.gemini/tmp/*/chats/**
     gemini_cli,gemini_cli.commands,/home/*/.gemini/commands/**/*.toml
     gemini_cli,gemini_cli.commands,/root/.gemini/commands/**/*.toml
+    gemini_cli,gemini_cli.credentials,/home/*/.gemini/gemini-credentials.json
     gemini_cli,gemini_cli.credentials,/home/*/.gemini/oauth_creds.json
+    gemini_cli,gemini_cli.credentials,/root/.gemini/gemini-credentials.json
     gemini_cli,gemini_cli.credentials,/root/.gemini/oauth_creds.json
     gemini_cli,gemini_cli.google_accounts,/home/*/.gemini/google_accounts.json
     gemini_cli,gemini_cli.google_accounts,/root/.gemini/google_accounts.json

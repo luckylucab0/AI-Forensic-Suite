@@ -1,6 +1,6 @@
 # Generated from the artifact catalogue. Do not edit by hand:
 # run `afx export-collection` and commit the result.
-# Catalogue digest: 92f793851e33
+# Catalogue digest: f73d33e7e711
 #
 # An empty result from this rule means the paths it searched held nothing. It does
 # not mean the host is clean. Unverified catalogue entries, relocated data trees and
@@ -583,30 +583,35 @@ sources:
     continue,C:/Users/*/.continue/rules/**
     continue,C:/Users/*/.continue/settings.json
     continue,C:/Users/*/.continue/skills/**
+    copilot,/Users/*/.copilot/command-history-state.json
     copilot,/Users/*/.copilot/command-history-state/**
     copilot,/Users/*/.copilot/logs/**
     copilot,/Users/*/.copilot/session-state/**
     copilot,/Users/*/.copilot/session-state/*/events.jsonl
     copilot,/Users/*/.copilot/session-state/*/workspace.yaml
     copilot,/Users/*/.copilot/session-store.db
+    copilot,/home/*/.copilot/command-history-state.json
     copilot,/home/*/.copilot/command-history-state/**
     copilot,/home/*/.copilot/logs/**
     copilot,/home/*/.copilot/session-state/**
     copilot,/home/*/.copilot/session-state/*/events.jsonl
     copilot,/home/*/.copilot/session-state/*/workspace.yaml
     copilot,/home/*/.copilot/session-store.db
+    copilot,/root/.copilot/command-history-state.json
     copilot,/root/.copilot/command-history-state/**
     copilot,/root/.copilot/logs/**
     copilot,/root/.copilot/session-state/**
     copilot,/root/.copilot/session-state/*/events.jsonl
     copilot,/root/.copilot/session-state/*/workspace.yaml
     copilot,/root/.copilot/session-store.db
+    copilot,/var/root/.copilot/command-history-state.json
     copilot,/var/root/.copilot/command-history-state/**
     copilot,/var/root/.copilot/logs/**
     copilot,/var/root/.copilot/session-state/**
     copilot,/var/root/.copilot/session-state/*/events.jsonl
     copilot,/var/root/.copilot/session-state/*/workspace.yaml
     copilot,/var/root/.copilot/session-store.db
+    copilot,C:/Users/*/.copilot/command-history-state.json
     copilot,C:/Users/*/.copilot/command-history-state/**
     copilot,C:/Users/*/.copilot/logs/**
     copilot,C:/Users/*/.copilot/session-state/**

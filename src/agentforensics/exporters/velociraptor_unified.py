@@ -1072,8 +1072,10 @@ def _copilot_events() -> list[str]:
                 # A subagent is a session of its own, and its work may never appear in this
                 # file, so the log has to say to look elsewhere.
                 ("Rec_.type =~ '^subagent\\\\.'", "'session.start'"),
+                ("Rec_.type = 'session.permissions_changed'", "'permission.change'"),
                 (
-                    "Rec_.type =~ '^tool\\\\.(confirmation|permission)'",
+                    "Rec_.type =~ '^(tool\\\\.(confirmation|permission)"
+                    "|permission\\\\.(requested|completed)$)'",
                     "'permission.decision'",
                 ),
             ],
@@ -1105,7 +1107,7 @@ def _copilot_events() -> list[str]:
             "tool_use_id=Rec.data.toolCallId, "
             "input=Rec.data.arguments, "
             "output=Rec.data.result, "
-            "is_error=Rec.data.success = false, "
+            "is_error=Rec.data.success = false OR Rec.data.shellExecution.exitCode > 0, "
             "mcp=if(condition=Rec.data.mcpServerName, "
             "then=array(a=dict(server=Rec.data.mcpServerName, tool=Rec.data.mcpToolName)), else=[]), "
             "commands=if(condition=Rec.data.arguments.command, "

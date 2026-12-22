@@ -65,6 +65,17 @@ _PATH_KEYS = ("absolute_path", "file_path", "path", "filename")
 # https, because those are the ones that leave the machine.
 _URL = re.compile(r"https?://[^\s<>\"')\]]+")
 
+# The exit code the shell tool writes under the command's output, and only for a command that
+# failed. Anchored to the tool's own closing lines, so that a command printing the same words
+# earlier in its output is not read as one that failed.
+# shortcut: a command whose very last line reads "Exit Code: 5" is still taken at its word,
+# until the vendor records the code in a field of its own.
+_EXIT_CODE = re.compile(
+    r"^Exit Code: (-?\d+)(?:\n(?:Signal|Background PIDs|Process Group PGID|</untrusted_context>)"
+    r"[^\n]*)*\s*\Z",
+    re.MULTILINE,
+)
+
 # The locator for an event about a whole file rather than a record inside one.
 DOCUMENT = "document"
 
@@ -104,6 +115,7 @@ class GeminiParser:
         after it, so it is carried forward rather than looked up per event.
         """
         state: dict[str, Any] = {"session_id": None, "project": None, "kind": None}
+        last, answered = _message_index(context)
 
         for line in iter_lines(context.local_path):
             if not line.ok:
@@ -118,6 +130,33 @@ class GeminiParser:
                 yield from self._rewind(context, line, record, state)
                 continue
             if isinstance(record.get("id"), str):
+                final = last.get(record["id"])
+                if final and final[0] != line.locator and _repeated(record, final[1]):
+                    yield self._mirror(
+                        context,
+                        line,
+                        record,
+                        state,
+                        "an earlier state of a message this file holds again in full at "
+                        f"{final[0]}",
+                        {"rewritten_at": final[0]},
+                    )
+                    continue
+                responses = _only_responses(record)
+                if responses:
+                    if all(response.get("id") in answered for response in responses):
+                        yield self._mirror(
+                            context,
+                            line,
+                            record,
+                            state,
+                            "tool results as they were sent back to the model, which this "
+                            "file also holds with the calls themselves",
+                            {},
+                        )
+                    else:
+                        yield from self._responses(context, line, record, state, responses)
+                    continue
                 yield from self._gemini_message(context, line, record, state)
                 continue
             if isinstance(record.get("$set"), dict):
@@ -137,6 +176,76 @@ class GeminiParser:
                 user=context.user,
                 host=context.host,
                 session_id=state["session_id"],
+            )
+
+    def _mirror(
+        self,
+        context: ParseContext,
+        line: Line,
+        record: dict[str, Any],
+        state: dict[str, Any],
+        what: str,
+        extra: dict[str, Any],
+    ) -> Event:
+        """A line that repeats what another line of this file says.
+
+        The agent writes a message again each time its state moves on. Mapping every state
+        would show one call as several, and leaving a line out is not an option, so it stays
+        in the case at a kind the conversation views do not read from.
+        """
+        ts, precision, note = normalise_ts(record.get("timestamp"))
+        return Event(
+            kind="config.snapshot",
+            provenance=context.provenance(line.locator),
+            agent=context.agent,
+            raw=record,
+            ts_utc=ts,
+            ts_precision=precision,
+            ts_source="timestamp" if ts else None,
+            actor="system",
+            user=context.user,
+            host=context.host,
+            session_id=state["session_id"],
+            payload={
+                "text": what,
+                "mirrored_message": True,
+                "message_id": record.get("id"),
+                **extra,
+            },
+            parse_problem=note,
+        )
+
+    def _responses(
+        self,
+        context: ParseContext,
+        line: Line,
+        record: dict[str, Any],
+        state: dict[str, Any],
+        responses: list[dict[str, Any]],
+    ) -> Iterator[Event]:
+        """Tool results that only the message to the model holds, not the call itself."""
+        ts, precision, note = normalise_ts(record.get("timestamp"))
+        for index, response in enumerate(responses):
+            yield Event(
+                kind="tool.result",
+                provenance=context.provenance(f"{line.locator}#result{index}"),
+                agent=context.agent,
+                raw=record,
+                ts_utc=ts,
+                ts_precision=precision,
+                ts_source="timestamp" if ts else None,
+                actor="tool",
+                user=context.user,
+                host=context.host,
+                session_id=state["session_id"],
+                payload={
+                    "tool": response.get("name"),
+                    "tool_use_id": response.get("id"),
+                    "output": response.get("response"),
+                    "text": text_of(response.get("response")),
+                    **_failure(None, str(response.get("name") or ""), [response]),
+                },
+                parse_problem=note,
             )
 
     def _gemini_header(
@@ -716,6 +825,7 @@ class GeminiParser:
                     "output": result,
                     "displayed_output": result_display,
                     "text": text_of(result if result is not None else result_display),
+                    **_failure(status, name, _responses_in(result)),
                 },
                 **timing,
                 **rest,
@@ -842,6 +952,88 @@ def _parts(value: Any) -> dict[str, Any]:
     out["text"] = "\n".join(piece for piece in text if piece)
     out["thinking"] = "\n".join(piece for piece in thinking if piece)
     return out
+
+
+def _message_index(context: ParseContext) -> tuple[dict[str, tuple[str, Any]], set[Any]]:
+    """The last state of each message by id, and the calls whose own record has a result."""
+    last: dict[str, tuple[str, Any]] = {}
+    answered: set[Any] = set()
+    for line in iter_lines(context.local_path):
+        if not line.ok or not isinstance(line.value.get("id"), str):
+            continue
+        if isinstance(line.value.get("$rewindTo"), str):
+            continue
+        last[line.value["id"]] = (line.locator, _content_of(line.value))
+        for call in _calls_of(line.value):
+            if call.get("result") is not None and call.get("id"):
+                answered.add(call["id"])
+    return last, answered
+
+
+def _calls_of(record: dict[str, Any]) -> list[dict[str, Any]]:
+    return [call for call in _listed(record.get("toolCalls")) if isinstance(call, dict)]
+
+
+def _content_of(record: dict[str, Any]) -> dict[str, Any]:
+    """What a message says, without the state its calls have reached."""
+    return {
+        "said": [record.get(key) for key in ("type", "content", "displayContent", "thoughts")],
+        "calls": [
+            (call.get("id"), call.get("name"), call.get("args")) for call in _calls_of(record)
+        ],
+        "results": [call.get("id") for call in _calls_of(record) if call.get("result") is not None],
+    }
+
+
+def _repeated(record: dict[str, Any], final: dict[str, Any]) -> bool:
+    """Whether the last state of a message holds everything this earlier one does.
+
+    A state that says something the last one does not is mapped like any other message: a
+    duplicate in the case is an inconvenience, and a lost sentence is not.
+    """
+    mine = _content_of(record)
+    return (
+        mine["said"] == final["said"]
+        and all(call in final["calls"] for call in mine["calls"])
+        and all(call_id in final["results"] for call_id in mine["results"])
+    )
+
+
+def _responses_in(value: Any) -> list[dict[str, Any]]:
+    return [
+        part["functionResponse"]
+        for part in _listed(value)
+        if isinstance(part, dict) and isinstance(part.get("functionResponse"), dict)
+    ]
+
+
+def _only_responses(record: dict[str, Any]) -> list[dict[str, Any]]:
+    """The tool results of a user message that holds nothing else, so nobody typed it."""
+    if record.get("type") != "user":
+        return []
+    found = _responses_in(record.get("content"))
+    return found if len(found) == len(_listed(record.get("content"))) else []
+
+
+def _failure(status: Any, name: str, responses: list[dict[str, Any]]) -> dict[str, Any]:
+    """Whether the call failed, and the exit code where it was a command.
+
+    `success` only says that the tool ran. A command that failed says so in the text it
+    returned, and a call the user declined has the status `cancelled`.
+    """
+    answers = [_mapping(response.get("response")) for response in responses]
+    exit_code = None
+    if name in _COMMAND:
+        for answer in answers:
+            found = _EXIT_CODE.search(str(answer.get("output") or ""))
+            if found:
+                exit_code = int(found.group(1))
+    return {
+        "is_error": str(status or "").lower() in ("cancelled", "error")
+        or any(answer.get("error") for answer in answers)
+        or exit_code not in (None, 0),
+        "exit_code": exit_code,
+    }
 
 
 def _thoughts(value: Any) -> list[dict[str, Any]]:

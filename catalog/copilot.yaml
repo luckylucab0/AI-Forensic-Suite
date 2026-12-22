@@ -170,7 +170,9 @@ artifacts:
   - windows
   - linux
   paths:
+  - '%USERPROFILE%\.copilot\command-history-state.json'
   - '%USERPROFILE%\.copilot\command-history-state\'
+  - ~/.copilot/command-history-state.json
   - ~/.copilot/command-history-state/
   format: json
   sensitivity: normal
@@ -178,10 +180,15 @@ artifacts:
   status: verified
   source: https://raw.githubusercontent.com/github/docs/main/content/copilot/reference/copilot-cli-reference/cli-config-dir-reference.md
   source_kind: official
+  unsourced_paths:
+  - '%USERPROFILE%\.copilot\command-history-state.json'
+  - ~/.copilot/command-history-state.json
   volatility: |-
     Deleting it "removes command history" and the user then "will no longer be able to search previous commands". One user action, no second copy.
   notes: |-
     Documented as "Command history data used for reverse search". This is what the user typed, which survives independently of whether the session it belonged to still exists, so it is often the only remaining evidence that a deleted session ever happened.
+
+    The vendor's page names a directory. Version 1.0.129 on Linux writes a file of the same name with .json at the end and no directory, measured in the validation run of 2026-12-21, so both are listed and the file is marked unsourced.
   parser: json_generic
 - id: copilot.config_json
   category: config

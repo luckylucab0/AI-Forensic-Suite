@@ -9,8 +9,9 @@ rather than resolved by read order.
 The outcome is what separates an attempted action from one that happened:
 
 - ``completed``: a result was recorded and it is not marked as an error.
-- ``error``: a result was recorded and marked as an error. A refusal by the user or a
-  permission check lands here as well; the result text says which.
+- ``error``: a result was recorded and marked as an error, which includes a command that
+  ended with a non-zero exit code. A refusal by the user or a permission check lands here
+  as well; the result text or its status says which.
 - ``no_result``: the call is recorded, a result is not. The action was attempted, whether it
   ran is not established.
 - ``ambiguous``: more than one result in scope.
@@ -111,7 +112,7 @@ def _result(row: sqlite3.Row) -> dict[str, Any]:
     payload = _payload(row["payload"])
     exit_codes = [
         entry.get("exit_code")
-        for entry in (payload.get("commands") or [])
+        for entry in [payload, *(payload.get("commands") or [])]
         if isinstance(entry, dict) and entry.get("exit_code") is not None
     ]
     return {
