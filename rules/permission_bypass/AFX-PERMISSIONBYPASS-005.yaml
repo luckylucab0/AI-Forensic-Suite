@@ -1,6 +1,6 @@
 id: AFX-PERMISSIONBYPASS-005
 pack: permission_bypass
-title: A configuration starts every session in a mode that approves its own tool calls
+title: A configuration lets the agent run its tool calls without asking
 severity: high
 claim: record
 description: >
@@ -83,7 +83,8 @@ false_positives:
   - >-
     A document that records the mode of a past run rather than setting it for future ones.
     Both are the same line in the same shape, and which one it is depends on the file, which
-    is why the finding names the file it came from.
+    is why the finding names the file it came from. Codex writes the settings of one session
+    into that session's own transcript, and there the finding is about that session only.
 references:
   - https://code.claude.com/docs/en/permissions
   - https://docs.warp.dev/agents/cli/permissions-and-profiles/

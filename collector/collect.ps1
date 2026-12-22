@@ -14527,7 +14527,12 @@ function Get-ProjectRoots {
     param([string] $ProfileHome)
 
     $roots = [System.Collections.Generic.List[object]]::new()
-    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    # C:/work and c:/work are one directory on Windows, and an agent writes down both.
+    $comparer = [System.StringComparer]::Ordinal
+    if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+        $comparer = [System.StringComparer]::OrdinalIgnoreCase
+    }
+    $seen = [System.Collections.Generic.HashSet[string]]::new($comparer)
 
     function Add-Root {
         param([string] $Path, [string] $Source)
@@ -14545,10 +14550,25 @@ function Get-ProjectRoots {
     if (Test-PathExists $configPath) {
         try {
             $raw = [System.IO.File]::ReadAllText($configPath)
-            $parsed = $raw | ConvertFrom-Json
-            if ($parsed.PSObject.Properties.Name -ccontains 'projects') {
-                foreach ($property in $parsed.projects.PSObject.Properties) {
-                    Add-Root -Path $property.Name -Source 'claude_code.global_config'
+            # Not a plain ConvertFrom-Json: its objects cannot hold two keys that differ
+            # only in case, and a file with C:/work and c:/work in it is refused whole.
+            if ($PSVersionTable.PSVersion.Major -ge 6) {
+                $parsed = $raw | ConvertFrom-Json -AsHashtable
+            } else {
+                Add-Type -AssemblyName System.Web.Extensions
+                $serializer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+                $serializer.MaxJsonLength = [int]::MaxValue
+                $parsed = $serializer.DeserializeObject($raw)
+            }
+            if ($parsed -is [System.Collections.IDictionary]) {
+                $projects = $parsed['projects']
+                if ($projects -is [System.Collections.IDictionary]) {
+                    # Ordinal, as collect.py sorts, so that both keep the same spelling: C:/.
+                    [string[]] $paths = @($projects.Keys)
+                    [System.Array]::Sort($paths, [System.StringComparer]::Ordinal)
+                    foreach ($path in $paths) {
+                        Add-Root -Path $path -Source 'claude_code.global_config'
+                    }
                 }
             }
         } catch {

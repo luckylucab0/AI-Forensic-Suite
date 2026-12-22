@@ -1,6 +1,6 @@
 id: AFX-THIRDPARTYENDPOINTS-001
 pack: third_party_endpoints
-title: The agent's model endpoint was pointed somewhere other than its vendor
+title: The agent's traffic was configured to go through a proxy or to another endpoint
 severity: high
 claim: conclusion
 description: >

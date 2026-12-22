@@ -511,6 +511,41 @@ def test_zip_and_sidecar(synthetic_home: Path, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("name,runner", COLLECTORS)
+def test_an_agent_state_file_with_keys_that_differ_only_in_case_is_read(
+    name: str,
+    runner: Callable[[list[str]], subprocess.CompletedProcess[str]],
+    tmp_path: Path,
+) -> None:
+    """Claude Code on Windows lists one project as both C:/work and c:/work. PowerShell's
+    own JSON reader refuses such a file, and every project's instruction files went with it."""
+    if name.endswith(".ps1") and POWERSHELL is None:
+        pytest.skip("no PowerShell interpreter available")
+    home = tmp_path / "home"
+    project = home / "work"
+    project.mkdir(parents=True)
+    (project / "CLAUDE.md").write_text("project instructions", encoding="utf-8")
+    path = project.as_posix()
+    # The first letter is the drive on Windows. Elsewhere it is the slash, so the tail differs.
+    twin = path[0].swapcase() + path[1:] if path[1] == ":" else path.swapcase()
+    state = {"projects": {twin: {}, path: {}}}
+    (home / ".claude.json").write_text(json.dumps(state), encoding="utf-8")
+
+    out = tmp_path / "out"
+    result = runner(["--out", str(out), "--root", str(home)])
+    assert result.returncode in (0, 1), describe_run(out, result)
+    text = (out / "manifest.json").read_text(encoding="utf-8")
+    assert "unparsable_agent_state" not in text
+    collected = [
+        entry["original_path"]
+        for entry in json.loads(text)["files"]
+        if entry["original_path"].lower().endswith("/work/claude.md")
+    ]
+    assert collected, describe_run(out, result)
+    if sys.platform == "win32":
+        assert len(collected) == 1, collected
+
+
+@pytest.mark.parametrize("name,runner", COLLECTORS)
 def test_collector_produces_a_verifiable_bundle(
     name: str,
     runner: Callable[[list[str]], subprocess.CompletedProcess[str]],

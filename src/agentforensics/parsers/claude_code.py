@@ -37,7 +37,8 @@ from agentforensics.parsers.instructions import hidden_characters
 # input kept verbatim: the list decides what gets an indexed facet, never what is recorded.
 _FILE_READ = ("Read", "NotebookRead", "Glob", "Grep")
 _FILE_WRITE = ("Write", "Edit", "MultiEdit", "NotebookEdit")
-_COMMAND = ("Bash", "BashOutput", "KillShell")
+# PowerShell is the shell tool Claude Code uses on Windows, beside Bash.
+_COMMAND = ("Bash", "PowerShell", "BashOutput", "KillShell")
 _NETWORK = ("WebFetch", "WebSearch")
 
 # The vendor calls the transcript format internal and documents no record types

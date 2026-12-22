@@ -14032,8 +14032,13 @@ def discover_project_roots(home: str) -> list:
                 data = json.loads(handle.read().decode("utf-8", "replace"))
             projects = data.get("projects")
             if isinstance(projects, dict):
+                seen = set()
                 for path in sorted(projects):
-                    if is_dir(path):
+                    # C:/work and c:/work are one directory on Windows, and an agent
+                    # writes down both.
+                    folded = os.path.normcase(path)
+                    if folded not in seen and is_dir(path):
+                        seen.add(folded)
                         roots.append(
                             {"path": as_posix(path), "source": "claude_code.global_config"}
                         )

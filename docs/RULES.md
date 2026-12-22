@@ -185,7 +185,7 @@ A command line runs an agent's own command for removing its stored state for a p
 
 A shell command deletes or truncates a path that holds agent history or shell history: an agent's configuration directory, a transcript store, or one of the shell history files a command invocation would be recorded in.
 
-*What it matches:* `event_text matches /(?:\brm\b(?:\s+-[a-zA-Z]+)*\s\|\bshred\b\|\bunlink\b\|\btruncate\b\|>\s*)/ and event_text matches /\.claude(?:\.json)?\b/ or /\.agents\b/ or /\.aider[a-z.]*\b/ or /\.amp\b/ or /\.cline(?:rules)?\b/ or /\.codeium\b/ or /\.codex\b/ or /\.continue\b/ or /\.copilot\b/ or /\.cursor(?:-server)?\b/ or /\.devin\b/ or /\.factory\b/ or /\.gemini\b/ or /\.hermes\b/ or /\.junie\b/ or /\.kilocode\b/ or /\.kiro\b/ or /\.lmstudio\b/ or /\.ollama\b/ or /\.pi\b/ or /\.qwen\b/ or /\.roo\b/ or /\.windsurf(?:-next\|-server)?\b/ or /(?:bash\|zsh)_history\b/ or /fish_history\b/ or /ConsoleHost_history\.txt/`
+*What it matches:* `event_text matches /(?:\brm\b(?:\s+-[a-zA-Z]+)*\s\|\bshred\b\|\bunlink\b\|\btruncate\b)/ or /(?<!>)>(?!>)[^\S\n]*(?:"[^"\n]*?\|'[^'\n]*?\|[^\s"'\|;&<>]*?)(?:(?<![\w.])\.[a-z]\|_history)/ and event_text matches /\.claude(?:\.json)?\b/ or /\.agents\b/ or /\.aider[a-z.]*\b/ or /\.amp\b/ or /\.cline(?:rules)?\b/ or /\.codeium\b/ or /\.codex\b/ or /\.continue\b/ or /\.copilot\b/ or /\.cursor(?:-server)?\b/ or /\.devin\b/ or /\.factory\b/ or /\.gemini\b/ or /\.hermes\b/ or /\.junie\b/ or /\.kilocode\b/ or /\.kiro\b/ or /\.lmstudio\b/ or /\.ollama\b/ or /\.pi\b/ or /\.qwen\b/ or /\.roo\b/ or /\.windsurf(?:-next\|-server)?\b/ or /(?:bash\|zsh)_history\b/ or /fish_history\b/ or /ConsoleHost_history\.txt/`
 
 *Why an analyst cares:* Unlike a purge command this leaves nothing behind that names itself, so the deletion has to be read out of the command that did it. It is also the version that reaches the artifacts an agent's own purge does not touch. A shell history removed in the same session as agent work is the specific pattern worth escalating: it removes the record of how the agent was invoked, which is where the flags that answer the bypass question live.
 
@@ -193,9 +193,9 @@ A shell command deletes or truncates a path that holds agent history or shell hi
 
 - Ordinary housekeeping. Clearing a cache under an agent directory, or removing a stale lock file, matches and is not destruction of evidence.
 - An installer or an uninstaller doing what it is for.
-- A redirection into an unrelated file whose path merely mentions one of these directories, since the two halves of this rule are matched over the whole record rather than against each other.
+- A removal of an unrelated file in a command that also mentions one of these directories, since the two halves of this rule are matched over the whole record rather than against each other.
 
-*Samples in the rule file:* 4 / 2 (+/-)
+*Samples in the rule file:* 5 / 5 (+/-)
 
 #### AFX-ANTIFORENSICS-005
 
@@ -747,7 +747,7 @@ A command line starts an agent with the flag that skips permission prompts, or w
 
 #### AFX-PERMISSIONBYPASS-002
 
-**The approval mode was changed mid-session to one that stops asking**
+**The approval mode was set to one that stops asking**
 
 | | |
 | --- | --- |
@@ -759,9 +759,9 @@ A command line starts an agent with the flag that skips permission prompts, or w
 | Fields read | `payload.permissions[].mode` |
 | Tags | `T1562.001`, `permission-bypass` |
 
-A permission.change event records the agent's approval mode moving to one that auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and bypassPermissions as modes that do not prompt for the calls they cover.
+A permission.change event records the agent's approval mode moving to one that auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and bypassPermissions as modes that do not prompt for the calls they cover. Copilot CLI records its allow-all switch, which was seen in a real session.
 
-*What it matches:* `payload.permissions[].mode is 'bypassPermissions' or 'acceptEdits' or 'auto' or 'dontAsk'`
+*What it matches:* `payload.permissions[].mode is 'bypassPermissions' or 'acceptEdits' or 'auto' or 'dontAsk' or 'allow-all on'`
 
 *Why an analyst cares:* A mode set at startup is a decision about the whole session. A mode changed part way through is a decision about what comes next, which makes the moment it changed the thing to read the transcript around: what was the agent about to do, and who decided it should not be asked about. This is the half of the bypass question a flag on a command line cannot answer.
 
@@ -774,7 +774,7 @@ A permission.change event records the agent's approval mode moving to one that a
 
 - <https://code.claude.com/docs/en/permissions>
 
-*Samples in the rule file:* 2 / 2 (+/-)
+*Samples in the rule file:* 3 / 3 (+/-)
 
 #### AFX-PERMISSIONBYPASS-003
 
@@ -836,7 +836,7 @@ A skill, command, workflow or agent definition on the endpoint declares the tool
 
 #### AFX-PERMISSIONBYPASS-005
 
-**A configuration starts every session in a mode that approves its own tool calls**
+**A configuration lets the agent run its tool calls without asking**
 
 | | |
 | --- | --- |
@@ -857,7 +857,7 @@ A configuration sets the mode a session starts in to one that approves tool call
 *Known false positives:*
 
 - A machine that exists to run an agent unattended, in a container or a disposable virtual machine, which is what the vendors recommend these modes for. The finding is still correct: it says approvals were not asked for, not that asking was required.
-- A document that records the mode of a past run rather than setting it for future ones. Both are the same line in the same shape, and which one it is depends on the file, which is why the finding names the file it came from.
+- A document that records the mode of a past run rather than setting it for future ones. Both are the same line in the same shape, and which one it is depends on the file, which is why the finding names the file it came from. Codex writes the settings of one session into that session's own transcript, and there the finding is about that session only.
 
 *References:*
 
@@ -1596,7 +1596,7 @@ Where the conversation was configured to go. An endpoint override changes the li
 
 #### AFX-THIRDPARTYENDPOINTS-001
 
-**The agent's model endpoint was pointed somewhere other than its vendor**
+**The agent's traffic was configured to go through a proxy or to another endpoint**
 
 | | |
 | --- | --- |

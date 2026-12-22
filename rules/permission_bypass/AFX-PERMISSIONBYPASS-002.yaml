@@ -1,12 +1,13 @@
 id: AFX-PERMISSIONBYPASS-002
 pack: permission_bypass
-title: The approval mode was changed mid-session to one that stops asking
+title: The approval mode was set to one that stops asking
 severity: high
 claim: record
 description: >
   A permission.change event records the agent's approval mode moving to one that
   auto-approves tool calls. For Claude Code the vendor documents acceptEdits, auto and
-  bypassPermissions as modes that do not prompt for the calls they cover.
+  bypassPermissions as modes that do not prompt for the calls they cover. Copilot CLI records
+  its allow-all switch, which was seen in a real session.
 rationale: >
   A mode set at startup is a decision about the whole session. A mode changed part way
   through is a decision about what comes next, which makes the moment it changed the thing
@@ -17,7 +18,7 @@ applies_to:
   kinds: [permission.change]
 match:
   field: payload.permissions[].mode
-  equals_any: [bypassPermissions, acceptEdits, auto, dontAsk]
+  equals_any: [bypassPermissions, acceptEdits, auto, dontAsk, allow-all on]
 tags:
   - T1562.001
   - permission-bypass
@@ -47,6 +48,20 @@ tests:
       agent: claude_code
       payload:
         permissions: [{mode: acceptEdits, previous: default, scope: session}]
+  - name: Copilot CLI told to allow everything
+    match: true
+    event:
+      kind: permission.change
+      agent: copilot
+      payload:
+        permissions: [{mode: allow-all on}]
+  - name: the same switch turned off again
+    match: false
+    event:
+      kind: permission.change
+      agent: copilot
+      payload:
+        permissions: [{mode: allow-all off}]
   - name: a change back to prompting
     match: false
     event:

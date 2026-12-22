@@ -18,7 +18,11 @@ applies_to:
 match:
   all:
     - field: event_text
-      regex: '(?:\brm\b(?:\s+-[a-zA-Z]+)*\s|\bshred\b|\bunlink\b|\btruncate\b|>\s*)'
+      regex_any:
+        - '(?:\brm\b(?:\s+-[a-zA-Z]+)*\s|\bshred\b|\bunlink\b|\btruncate\b)'
+        # A redirection counts only when its own target is a dot path or a history file. Any
+        # other > is 2>/dev/null, an append, or a bracket in a log line.
+        - '(?<!>)>(?!>)[^\S\n]*(?:"[^"\n]*?|''[^''\n]*?|[^\s"''|;&<>]*?)(?:(?<![\w.])\.[a-z]|_history)'
     - field: event_text
       # The agent home directories the catalogue knows, rather than the four this rule
       # started with. The list is derived from the catalogue's own paths: every directory
@@ -64,7 +68,7 @@ false_positives:
   - >-
     An installer or an uninstaller doing what it is for.
   - >-
-    A redirection into an unrelated file whose path merely mentions one of these
+    A removal of an unrelated file in a command that also mentions one of these
     directories, since the two halves of this rule are matched over the whole record
     rather than against each other.
 tests:
@@ -95,6 +99,36 @@ tests:
       kind: prompt.history
       agent: crosscutting
       payload: {text: "> ~/.zsh_history"}
+  - name: a store truncated through a quoted path with a space in it
+    match: true
+    event:
+      kind: command.exec
+      agent: crosscutting
+      payload:
+        commands: [{command: '"" > "C:\\Users\\Alice Example\\.claude\\history.jsonl"'}]
+  - name: a transcript searched with its errors discarded
+    match: false
+    event:
+      kind: command.exec
+      agent: claude_code
+      payload:
+        commands: [{command: "grep -r needle ~/.claude/projects 2>/dev/null"}]
+  - name: a line appended to a file in the agent's directory
+    match: false
+    event:
+      kind: command.exec
+      agent: claude_code
+      payload:
+        commands: [{command: "echo note >> ~/.claude/CLAUDE.md"}]
+  - name: a debug log line that names the agent's directory and a redacted value
+    match: false
+    event:
+      kind: unparsed.record
+      agent: codex
+      parse_problem: >-
+        no parser for this table, so the row is returned uninterpreted
+      payload:
+        feedback_log_body: 'http_headers: Some({"version": <redacted>}), codex_home: "/home/alice/.codex"'
   - name: an unrelated removal
     match: false
     event:

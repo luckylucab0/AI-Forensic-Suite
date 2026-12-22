@@ -470,6 +470,22 @@ def test_a_started_call_is_kept_without_counting_the_call_twice(tmp_path: Path) 
     assert (shown["toolUseId"], shown["input"]) == ("t1", {"command": "make"})
 
 
+def test_the_shell_tool_used_on_windows_is_a_command(tmp_path: Path) -> None:
+    """Claude Code runs most commands on Windows through a tool named PowerShell. Without a
+    command.exec for it every rule about commands is blind there."""
+    call = {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "PowerShell",
+        "input": {"command": "git init x"},
+    }
+    message = {"role": "assistant", "content": [call]}
+    events = parse(transcript(tmp_path, [{**BASE, "type": "assistant", "message": message}]))
+    (command,) = [event for event in events if event.kind == "command.exec"]
+    assert command.payload["commands"][0]["command"] == "git init x"
+    assert command.payload["tool_use_id"] == "t1"
+
+
 def test_a_hooks_output_is_a_result_that_claims_no_command_line(tmp_path: Path) -> None:
     """The record's command field can be the hook's display label, so this is no command.exec.
 
