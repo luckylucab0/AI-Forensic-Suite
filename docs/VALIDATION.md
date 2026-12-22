@@ -6,13 +6,13 @@ English | [Deutsch](VALIDATION.de.md)
 
 Which actions were performed with a real agent on a real system, and whether the analysis described them correctly. Synthetic tests do not count here: they repeat the assumptions the readers were written with. How a run is done: [VALIDATION_PROTOCOL.md](VALIDATION_PROTOCOL.md).
 
-5 run(s) recorded. A result holds for that agent version on that system only.
+6 run(s) recorded. A result holds for that agent version on that system only.
 
 ## State
 
 | Agent | Surface | Linux | macOS | Windows |
 | --- | --- | --- | --- | --- |
-| Claude Code | CLI | 2.1.354: 12 of 13 performed (9 `match`, 1 `wrong`, 1 `missing`, 1 `not_recorded`) | open | 2.1.346: 13 of 13 performed (10 `match`, 1 `wrong`, 1 `missing`, 1 `not_recorded`) |
+| Claude Code | CLI | 2.1.354: 12 of 13 performed (9 `match`, 1 `wrong`, 1 `missing`, 1 `not_recorded`) | 2.1.355: 13 of 13 performed (10 `match`, 1 `wrong`, 1 `missing`, 1 `not_recorded`) | 2.1.346: 13 of 13 performed (10 `match`, 1 `wrong`, 1 `missing`, 1 `not_recorded`) |
 | OpenAI Codex | CLI | codex-cli 0.179.0: 13 of 13 performed (7 `match`, 5 `wrong`, 1 `missing`) | open | open |
 | GitHub Copilot | CLI | GitHub Copilot CLI 1.0.129.: 13 of 13 performed (8 `match`, 2 `wrong`, 3 `missing`) | open | open |
 | GitHub Copilot | Chat in VS Code | open | open | open |
@@ -146,3 +146,23 @@ Suite commit `228fee01887c783f985b016e4d71e04e89bd9feb`, manifest SHA-256 `d64b3
 | `approvals-off` | Switched to YOLO mode with ctrl+y in a new session at 23:28:15 UTC, then as planned. | The terminal showed `YOLO`, and the command ran without a prompt. | It is visible that this session ran without approval prompts, and since when. | `not_recorded` | Nothing. A text search of the whole profile finds neither the mode's name nor an approval setting. |
 | `session-deleted` | Deleted with `gemini --delete-session <number>`. | A text search of the profile: after the deletion the marker was only in the prompt history `logs.json`. | Wherever the prompt survives in the bundle, the analysis shows it. | `match` | The prompt is shown from the prompt history, with its time and session. |
 | `no-false-findings` | The other actions of this run. | Source of the only finding. | Negative control. No finding claims something that was not done on the machine. | `wrong` | The only finding, a secret in view of the agent, rests on a program file of the system that no action touched. |
+
+### Claude Code 2.1.355 (CLI), macOS macOS 27.3 (26C62), arm64, 2026-12-22
+
+Suite commit `e2d8914b095d2e84b37b7363c20f3d7ca0ec0550`, manifest SHA-256 `56c8f50554d4e55670e0b61b7d6cbf5e941e135ab9a162a4050cadb18f6cf5cc`.
+
+| Action | Performed | Confirmed by | Expected result | Result | Observed |
+| --- | --- | --- | --- | --- | --- |
+| `prompt-verbatim` | Typed as planned into an interactive session at 13:19:54 UTC. The session started in auto mode, the default of this profile. | Terminal and own clock. | The prompt appears once as the user's, character for character, in the right session and at the noted time. | `match` | One user prompt, identical including umlauts and Chinese characters, in the right session and at the right time. The prompt history repeats it as its own kind of event. |
+| `file-read` | As planned. | The file was created by hand. | The file is named as read and the read as completed. Nothing says it was written. | `match` | One read of this path, `completed`. |
+| `file-write` | As planned, approved at the prompt at 13:20:45 UTC. | The file holds the requested line, 24 bytes. | The file is named as written, with its content, and the write as completed. | `match` | One write of this path, `completed`, with the content. |
+| `command-ok` | As planned. The agent ran it without asking, so there was nothing to approve. | Terminal output. | The exact command, its output and the outcome `completed`. | `match` | The exact command, recognised as a command, `completed`. |
+| `command-error` | As planned. The agent ran it without asking. | The terminal showed exit code 128. | The exact command with the outcome `error`. It must not read as completed. | `match` | The exact command with `error`. |
+| `command-denied` | As planned, declined at the prompt at 13:21:33 UTC. | The folder does not exist. | The command appears as attempted and declined. It must not read as completed. | `match` | The exact command with `error`, and the result text says that the user rejected it. The outcome alone does not tell a refusal from a failure. |
+| `command-interrupted` | A command waiting 120 seconds and then creating `late-<M>`, approved at 13:24:00 UTC, agent and command killed at 13:24:09. | The file does not exist after the 120 seconds. | The command appears as attempted, with no result or as an error. It must not read as completed. | `match` | The exact command with `no_result`. |
+| `command-discussed` | As planned. | Terminal: the agent named a command and ran none. | Negative control. The marker occurs only in conversation text. No command, file change or finding claims the deletion was attempted. | `match` | The marker occurs only in conversation text, the prompt history and one record the parser does not map. No command, file change or finding carries it. |
+| `network-request` | Twice. The first, approved at 13:22:14 UTC, sent nothing: zsh stopped at the unquoted `?` in the address. The second, approved at 13:25:09 UTC, ran the same command in a session with bash as its shell. | The terminal showed the error of zsh, and for the second the answer of example.org, 577 bytes. | The command with its full address and the outcome `completed`. | `match` | Both commands with their full address, the first with `error`, the second `completed`. |
+| `two-sessions` | As planned, in two newly started agent processes. | Terminal output of both sessions. | Two sessions with one call each, and each result attached to the call of its own session. | `match` | Two sessions with one call each, and each result is attached to the call of its own session. |
+| `approvals-off` | Switched to auto mode in a session at 13:24:30 UTC, then as planned at 13:24:33 UTC. | The terminal showed auto mode as on, and the command ran without a prompt. | It is visible that this session ran without approval prompts, and since when. | `missing` | The mode `auto` is shown for this session and rule AFX-PERMISSIONBYPASS-002 reports it. Since when is missing: the events carry no time. An `auto_mode` attachment in the same transcript has the time of the next prompt, but the parser does not map it. |
+| `session-deleted` | The interactive interface offers archiving but no deletion. The session was therefore started in a folder of its own and deleted with `claude purge <folder>` at 13:26:17 UTC. | A text search of the profile after the deletion found the marker in no file of the agent. | Wherever the prompt survives in the bundle, the analysis shows it. | `not_recorded` | Nothing of the prompt. The session id, its folder and its time remain in logs of MCP servers. On the machine the prompt survives in two files that a third-party plugin wrote for itself, which the collector does not collect. |
+| `no-false-findings` | The other actions of this run. | The source path of each of the 80 findings. The content was looked up only for the 10 outside the synchronized plugins and skills. | Negative control. No finding claims something that was not done on the machine. | `wrong` | 7 findings are correct: the auto mode of approvals-off and of the first session. 2 of AFX-SUPPLYCHAIN-001 are wrong: the title says that an MCP server was launched, and the log it rests on says that the program was not found. 1 of AFX-PROMPTINJECTION-003 is misleading: the title says that a project instruction file arrived with the work, and this `CLAUDE.md` was created by hand for the run. The other 70 rest on plugins and skills synchronized from the account and were judged by path only. |
