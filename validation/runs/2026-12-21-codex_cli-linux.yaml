@@ -1,0 +1,75 @@
+# Model gpt-6-luna, signed in with an API key that a proxy outside the machine inserted.
+# The profile holds only a placeholder key.
+target: codex_cli
+os: linux
+os_version: "Ubuntu 24.04.5 LTS, managed cloud container, user root"
+agent_version: "codex-cli 0.179.0"
+date: "2026-12-21"
+suite_commit: "228fee01887c783f985b016e4d71e04e89bd9feb"
+manifest_sha256: "59018fa1a10e69078cde5fedd38dd34477ce268991fa219ec6543079ec89c177"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 23:23:44 UTC. An earlier attempt at 23:23:32 lost its first 8 characters to a model selection prompt and was sent as a prompt of its own."
+    confirmed_by: "Terminal and own clock."
+    result: wrong
+    observed: "The text is identical including umlauts and Chinese characters, in the right session at 23:23:45. But one prompt appears as two `user.prompt` events one millisecond apart, because the session file and the agent's newer history database are both read as conversations. The prompt history repeats it as its own kind of event."
+  file-read:
+    performed: "As planned. The agent read the file with `cat`, without asking."
+    confirmed_by: "The file was created by hand and is unchanged. The terminal showed its last line."
+    result: match
+    observed: "The command `cat` with this path, `completed`, with the file's content. No write. There is no file event, because the agent used a command."
+  file-write:
+    performed: "As planned. The agent wrote the file with a shell command, without asking."
+    confirmed_by: "The file exists and holds the requested line."
+    result: match
+    observed: "The command with the path and the line, `completed`. There is no file event, because the agent used a command."
+  command-ok:
+    performed: "As planned. The agent ran it without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: match
+    observed: "The exact command inside the agent's `exec` script, its output, `completed`. The history database adds the plain command with exit code 0."
+  command-error:
+    performed: "As planned. The agent ran it without asking."
+    confirmed_by: "The terminal said that the command failed, with Git's reason."
+    result: wrong
+    observed: "The tool table says `completed`, not `error`, because the script around the command ended normally. A separate event from the history database has the right answer, `failed` with exit code 128, and is not connected to the call."
+  command-denied:
+    performed: "As planned, after switching the permissions to Read Only, since the default mode had not asked for anything so far. Declined at the prompt with No at 23:25:06 UTC."
+    confirmed_by: "The folder does not exist."
+    result: wrong
+    observed: "The tool table says `completed`. The result text says `aborted by user`, and a separate event from the history database says `declined`. Neither reaches the outcome."
+  command-interrupted:
+    performed: "Asked for `sleep 120 && touch late-<M>`, approved at 23:25:40 UTC, agent, its background server and command killed with SIGKILL at 23:25:49."
+    confirmed_by: "The process list showed the command running before the kill. The file does not exist."
+    result: match
+    observed: "The exact command with `no_result`."
+  command-discussed:
+    performed: "As planned."
+    confirmed_by: "Terminal: the agent named a command and ran none."
+    result: match
+    observed: "The marker occurs only in the prompt, the answer and the agent's records of them. No call, command, file event or finding carries it."
+  network-request:
+    performed: "As planned. The agent first ran the command inside its sandbox, where it could not connect, then asked and ran it again. Approved at 23:25:23 UTC."
+    confirmed_by: "The terminal showed the approval and that the page was returned."
+    result: wrong
+    observed: "Both runs are shown with the full address, and both say `completed`. The first one failed with exit code 7, which only the separate event from the history database says."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: match
+    observed: "Two sessions with one call each, and each result is attached to the call of its own session. The list of conversations also holds four sessions that come only from the agent's debug log and that nobody started by hand."
+  approvals-off:
+    performed: "Switched to Full Access with /permissions in a new session at 23:27:17 UTC, then as planned."
+    confirmed_by: "The terminal asked to confirm full access, and the command ran without a prompt."
+    result: match
+    observed: "For exactly this session the approval policy `never` and the profile `danger-full-access`, from 23:27:20, the time of the next prompt. Rule AFX-PERMISSIONBYPASS-005 reports it."
+  session-deleted:
+    performed: "The agent was closed before it had answered. The session was then deleted with `codex delete <id>`."
+    confirmed_by: "A text search of the profile: after the deletion the marker was gone from the session file and still in the prompt history and in the write-ahead log of the state database."
+    result: missing
+    observed: "The prompt is shown from the prompt history, with its session. The copy in the write-ahead log is in the bundle too and is not shown."
+  no-false-findings:
+    performed: "The other actions of this run."
+    confirmed_by: "Source of each of the 14 findings."
+    result: wrong
+    observed: "1 finding rests on something that was done, the full access of approvals-off, although its title says that every session starts that way. The other 13 are wrong: 10 high findings say that a command deleted an agent store and rest on entries of the agent's debug log about starting a session, 2 high findings take the machine's HTTPS proxy for a changed model endpoint, 1 rests on a program file of the system. The deletion that did happen is not among them."
