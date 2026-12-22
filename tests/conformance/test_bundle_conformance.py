@@ -525,7 +525,9 @@ def test_an_agent_state_file_with_keys_that_differ_only_in_case_is_read(
     project.mkdir(parents=True)
     (project / "CLAUDE.md").write_text("project instructions", encoding="utf-8")
     path = project.as_posix()
-    state = {"projects": {path: {}, path.swapcase(): {}}}
+    # The first letter is the drive on Windows. Elsewhere it is the slash, so the tail differs.
+    twin = path[0].swapcase() + path[1:] if path[1] == ":" else path.swapcase()
+    state = {"projects": {twin: {}, path: {}}}
     (home / ".claude.json").write_text(json.dumps(state), encoding="utf-8")
 
     out = tmp_path / "out"

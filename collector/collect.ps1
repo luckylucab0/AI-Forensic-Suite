@@ -14563,7 +14563,10 @@ function Get-ProjectRoots {
             if ($parsed -is [System.Collections.IDictionary]) {
                 $projects = $parsed['projects']
                 if ($projects -is [System.Collections.IDictionary]) {
-                    foreach ($path in (@($projects.Keys) | Sort-Object -CaseSensitive)) {
+                    # Ordinal, as collect.py sorts, so that both keep the same spelling: C:/.
+                    [string[]] $paths = @($projects.Keys)
+                    [System.Array]::Sort($paths, [System.StringComparer]::Ordinal)
+                    foreach ($path in $paths) {
                         Add-Root -Path $path -Source 'claude_code.global_config'
                     }
                 }
