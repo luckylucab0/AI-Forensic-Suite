@@ -63,6 +63,15 @@ REFERENCE_COPIES = {
     "installed runs from its own copy under plugins/cache, which is scanned as usual",
 }
 
+# Installed programs. Every rule reads them, but one that matches any `password = ...` finds
+# the variable names of ordinary code there, so its matches are counted instead. ADR 0047.
+PROGRAM_FILES = {
+    "claude_code.plugin_cache": "the files of installed plugins",
+    "claude_code.plugins_synced": "the files of plugins synchronized from the account",
+    "crosscutting.npm_global_install_dirs": "programs installed on the machine",
+}
+COUNTED_IN_PROGRAM_FILES = frozenset({"AFX-SECRETS-005"})
+
 
 @dataclass(frozen=True, slots=True)
 class Finding:
@@ -106,7 +115,7 @@ class ScanReport:
     # any rule applies to. A large number here is not a clean case, it is a gap in the
     # pack, and it is the number a pack's author should read first.
     events_no_rule_applied: int = 0
-    # Matches in REFERENCE_COPIES, by artifact and then by rule. Not findings, and not
+    # Matches in REFERENCE_COPIES and PROGRAM_FILES, by artifact and then by rule. Not findings, and not
     # silence either.
     set_aside: dict[str, dict[str, int]] = field(default_factory=dict)
 
@@ -147,7 +156,8 @@ class ScanReport:
         for artifact, matched in sorted(self.set_aside.items()):
             lines.append(
                 f"  {sum(matched.values())} match(es) in {artifact} set aside, not findings: "
-                f"{REFERENCE_COPIES[artifact]}. --include-reference-copies reports them."
+                f"{(REFERENCE_COPIES | PROGRAM_FILES)[artifact]}. "
+                "--include-reference-copies reports them."
             )
         return "\n".join(lines)
 
@@ -250,14 +260,13 @@ def scan(
         report.events_read += 1
         looked = False
         artifact = str(event.provenance.get("artifact_id"))
-        aside = artifact in REFERENCE_COPIES and not include_reference_copies
         for rule in simple:
             if not rule.applies_to(event):
                 continue
             looked = True
             if rule.condition.matches(event):
                 fired.add(rule.id)
-                if aside:
+                if not include_reference_copies and _only_counted(artifact, rule):
                     _set_aside(report, artifact, rule)
                 else:
                     report.findings.append(_finding(rule, [event]))
@@ -267,7 +276,7 @@ def scan(
             looked = True
             aggregate = rule.aggregate
             if aggregate is not None and rule.condition.matches(event):
-                if aside:
+                if not include_reference_copies and _only_counted(artifact, rule):
                     fired.add(rule.id)
                     _set_aside(report, artifact, rule)
                     continue
@@ -294,6 +303,12 @@ def scan(
     if store:
         _store(case, report, rules)
     return report
+
+
+def _only_counted(artifact: str, rule: Rule) -> bool:
+    return artifact in REFERENCE_COPIES or (
+        artifact in PROGRAM_FILES and rule.id in COUNTED_IN_PROGRAM_FILES
+    )
 
 
 def _set_aside(report: ScanReport, artifact: str, rule: Rule) -> None:

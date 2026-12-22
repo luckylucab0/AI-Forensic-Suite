@@ -428,9 +428,12 @@ to search.
 Matches in public text an agent downloads for itself, such as a plugin marketplace's
 catalogue or the vendor's changelog, are counted per rule and set aside instead of being
 reported as findings. `afx scan --include-reference-copies` reports them. An installed
-plugin is a different file and is scanned as usual. The list is `REFERENCE_COPIES` in
-`rules/engine.py`, and [ADR 0046](adr/0046-a-match-in-a-reference-copy-is-counted-not-reported.md)
-says why.
+plugin is a different file and is scanned as usual, with one exception: matches of
+`AFX-SECRETS-005` in the files of installed plugins and programs are counted too, because
+that rule matches ordinary code. The lists are `REFERENCE_COPIES` and `PROGRAM_FILES` in
+`rules/engine.py`.
+[ADR 0046](adr/0046-a-match-in-a-reference-copy-is-counted-not-reported.md) and
+[ADR 0047](adr/0047-the-password-rule-only-counts-in-program-files.md) say why.
 
 ### Evidence levels
 

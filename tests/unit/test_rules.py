@@ -24,6 +24,7 @@ from agentforensics.catalog import load_catalogue
 from agentforensics.model import Case
 from agentforensics.rules import (
     PACKS,
+    PROGRAM_FILES,
     REFERENCE_COPIES,
     SEVERITIES,
     Rule,
@@ -34,6 +35,7 @@ from agentforensics.rules import (
 )
 from agentforensics.rules import testing as rule_testing
 from agentforensics.rules.conditions import ConditionError, parse
+from agentforensics.rules.engine import COUNTED_IN_PROGRAM_FILES
 from agentforensics.rules.select import SelectorError, check, flatten, resolve
 from agentforensics.webui import api
 
@@ -1435,6 +1437,44 @@ def test_a_match_in_a_reference_copy_is_counted_and_not_reported(tmp_path: Path)
         assert api.findings(case)["reference_copy_events"] == 1
 
 
+def test_the_password_rule_only_counts_in_program_files(tmp_path: Path) -> None:
+    """Only that rule, and only there: a known key format in a plugin stays a finding, and so
+    does a password in a transcript."""
+    from agentforensics.model import BundleRecord
+    from agentforensics.model.event import Event, Provenance
+
+    rules = [r for r in load(RULES_DIR) if r.id in ("AFX-SECRETS-002", "AFX-SECRETS-005")]
+    text = "password = example-not-real\n-----BEGIN PRIVATE KEY-----"
+    plugin = "claude_code.plugins_synced"
+    with Case.open(tmp_path / "case.sqlite") as case:
+        case.add_bundle(BundleRecord(bundle_uuid="b1", source_kind="directory", source_path="/x"))
+        case.add_events(
+            Event(
+                kind="file.snapshot",
+                provenance=Provenance("b1", f"/x/{artifact}", "aa", artifact, "file"),
+                agent="claude_code",
+                raw={"text": text},
+                payload={"text": text},
+            )
+            for artifact in (plugin, "claude_code.transcripts")
+        )
+        report = scan(case, rules, store=False)
+        found = sorted((f.rule.id, f.members[0].provenance["artifact_id"]) for f in report.findings)
+        assert found == [
+            ("AFX-SECRETS-002", plugin),
+            ("AFX-SECRETS-002", "claude_code.transcripts"),
+            ("AFX-SECRETS-005", "claude_code.transcripts"),
+        ]
+        assert report.set_aside == {plugin: {"AFX-SECRETS-005": 1}}
+        assert plugin in report.summary()
+        assert len(scan(case, rules, store=False, include_reference_copies=True).findings) == 4
+        assert api.findings(case)["program_file_events"] == 1
+
+
+def test_the_password_rule_named_in_the_engine_exists() -> None:
+    assert {rule.id for rule in load(RULES_DIR)} >= COUNTED_IN_PROGRAM_FILES
+
+
 def test_every_reference_copy_is_in_the_catalogue() -> None:
     known = {entry.id for entry in load_catalogue(REPO_ROOT / "catalog").artifacts}
-    assert set(REFERENCE_COPIES) <= known
+    assert {*REFERENCE_COPIES, *PROGRAM_FILES} <= known
