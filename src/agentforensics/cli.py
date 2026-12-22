@@ -1333,7 +1333,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--include-reference-copies",
         action="store_true",
         help="report matches in public text the agent downloaded for itself, such as a "
-        "plugin marketplace's catalogue, as findings. Default: count them only.",
+        "plugin marketplace's catalogue, and AFX-SECRETS-005 matches in installed "
+        "programs and plugins as findings. Default: count them only.",
     )
     scan.add_argument("--json", action="store_true", help="machine-readable report on stdout")
     scan.set_defaults(func=cmd_scan)

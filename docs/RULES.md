@@ -1282,6 +1282,7 @@ This rule does not quote what it matched. The matched value is a credential, and
 - A configuration file the agent read that holds an environment variable name rather than a value, such as password=$DB_PASSWORD.
 - A key name in a schema or a type definition, where the value is a type rather than a secret.
 - A setting whose name merely contains one of these words, such as SECRET_MANAGER_ENDPOINT or PASSWORD_MIN_LENGTH, since the name is matched with its surrounding words rather than on its own. The length floor keeps the numeric ones out and not the rest, which is part of why this rule is medium.
+- Program code, where password = args.password is an ordinary line. In the files of installed programs and plugins a scan therefore only counts the matches of this rule, unless it is run with --include-reference-copies.
 
 *Samples in the rule file:* 4 / 2 (+/-)
 

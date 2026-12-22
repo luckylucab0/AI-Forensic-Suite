@@ -38,7 +38,7 @@ from agentforensics import __version__
 from agentforensics.model import UNINTERPRETED_MARK, Case
 from agentforensics.model.results import SAME_SCOPE_RESULT, outcomes
 from agentforensics.model.schema import SCHEMA_VERSION
-from agentforensics.rules import REFERENCE_COPIES
+from agentforensics.rules import PROGRAM_FILES, REFERENCE_COPIES
 from agentforensics.timeline import Filters, record, rows, summarise
 from agentforensics.timeline import write as write_timeline
 from agentforensics.unified import FORMAT_NAME, FORMAT_VERSION
@@ -530,15 +530,21 @@ def findings(case: Case) -> dict[str, Any]:
             )
         ]
         out.append(finding)
-    reference = case.query(
-        "SELECT COUNT(*) AS n FROM events WHERE artifact_id IN (SELECT value FROM json_each(?))",
-        [json.dumps(list(REFERENCE_COPIES))],
-    )
+
+    def held(artifacts: dict[str, str]) -> int:
+        rows = case.query(
+            "SELECT COUNT(*) AS n FROM events "
+            " WHERE artifact_id IN (SELECT value FROM json_each(?))",
+            [json.dumps(list(artifacts))],
+        )
+        return int(rows[0]["n"])
+
     return {
         "afx_api": API_VERSION,
         "findings": out,
         # Events whose matches a scan sets aside, so the list can say what it leaves out.
-        "reference_copy_events": reference[0]["n"],
+        "reference_copy_events": held(REFERENCE_COPIES),
+        "program_file_events": held(PROGRAM_FILES),
         "scan_runs": scans,
         "scanned": bool(scans),
     }

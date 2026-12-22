@@ -2640,7 +2640,9 @@ function renderFindingsPanel(){
     +'examiner recorded an independent source.'
     +(data.reference_copy_events?' '+fmtInt(data.reference_copy_events)+' events are public text '
       +'the agent downloaded for itself, such as a plugin marketplace. Matches in them are listed '
-      +'only after <code>afx scan --include-reference-copies</code>.':''));
+      +'only after <code>afx scan --include-reference-copies</code>.':'')
+    +(data.program_file_events?' '+fmtInt(data.program_file_events)+' events are files of installed '
+      +'programs and plugins. The same option also lists what <b>AFX-SECRETS-005</b> matched there.':''));
 
   const all=data.findings||[];
   const bySev={};

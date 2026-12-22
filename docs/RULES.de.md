@@ -1284,6 +1284,7 @@ Diese Regel zitiert nicht, worauf sie getroffen hat. Der getroffene Wert ist ein
 - [EN] A configuration file the agent read that holds an environment variable name rather than a value, such as password=$DB_PASSWORD.
 - [EN] A key name in a schema or a type definition, where the value is a type rather than a secret.
 - [EN] A setting whose name merely contains one of these words, such as SECRET_MANAGER_ENDPOINT or PASSWORD_MIN_LENGTH, since the name is matched with its surrounding words rather than on its own. The length floor keeps the numeric ones out and not the rest, which is part of why this rule is medium.
+- [EN] Program code, where password = args.password is an ordinary line. In the files of installed programs and plugins a scan therefore only counts the matches of this rule, unless it is run with --include-reference-copies.
 
 *Stichproben in der Regeldatei:* 4 / 2 (+/-)
 

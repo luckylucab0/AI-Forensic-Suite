@@ -54,3 +54,4 @@ Add one with the next free number, using [0000-template.md](0000-template.md).
 | [0044](0044-an-env-override-is-one-of-several-kinds-and-the-rule-does-not-say-which.md) | An env_override is one of several kinds, and the generated rule does not say which |
 | [0045](0045-a-finding-says-how-far-its-evidence-carries-it.md) | A finding is observed or inferred by what its rule's title claims, and only a person makes it corroborated |
 | [0046](0046-a-match-in-a-reference-copy-is-counted-not-reported.md) | A match in public text the agent downloaded for itself is counted and set aside, not reported as a finding |
+| [0047](0047-the-password-rule-only-counts-in-program-files.md) | The rule for unrecognised credentials only counts its matches in the files of installed programs and plugins |
