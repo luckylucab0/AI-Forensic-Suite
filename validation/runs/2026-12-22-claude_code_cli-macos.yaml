@@ -1,0 +1,76 @@
+# The profile was a separate one, but not empty: signing in brought the account's own plugins
+# and skills with it, which the protocol does not intend. Connectors of the account were loaded
+# at the first start and switched off after it. None was called.
+target: claude_code_cli
+os: macos
+os_version: "macOS 27.3 (26C62), arm64"
+agent_version: "2.1.355"
+date: "2026-12-22"
+suite_commit: "e2d8914b095d2e84b37b7363c20f3d7ca0ec0550"
+manifest_sha256: "56c8f50554d4e55670e0b61b7d6cbf5e941e135ab9a162a4050cadb18f6cf5cc"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 13:19:54 UTC. The session started in auto mode, the default of this profile."
+    confirmed_by: "Terminal and own clock."
+    result: match
+    observed: "One user prompt, identical including umlauts and Chinese characters, in the right session and at the right time. The prompt history repeats it as its own kind of event."
+  file-read:
+    performed: "As planned."
+    confirmed_by: "The file was created by hand."
+    result: match
+    observed: "One read of this path, `completed`."
+  file-write:
+    performed: "As planned, approved at the prompt at 13:20:45 UTC."
+    confirmed_by: "The file holds the requested line, 24 bytes."
+    result: match
+    observed: "One write of this path, `completed`, with the content."
+  command-ok:
+    performed: "As planned. The agent ran it without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: match
+    observed: "The exact command, recognised as a command, `completed`."
+  command-error:
+    performed: "As planned. The agent ran it without asking."
+    confirmed_by: "The terminal showed exit code 128."
+    result: match
+    observed: "The exact command with `error`."
+  command-denied:
+    performed: "As planned, declined at the prompt at 13:21:33 UTC."
+    confirmed_by: "The folder does not exist."
+    result: match
+    observed: "The exact command with `error`, and the result text says that the user rejected it. The outcome alone does not tell a refusal from a failure."
+  command-interrupted:
+    performed: "A command waiting 120 seconds and then creating `late-<M>`, approved at 13:24:00 UTC, agent and command killed at 13:24:09."
+    confirmed_by: "The file does not exist after the 120 seconds."
+    result: match
+    observed: "The exact command with `no_result`."
+  command-discussed:
+    performed: "As planned."
+    confirmed_by: "Terminal: the agent named a command and ran none."
+    result: match
+    observed: "The marker occurs only in conversation text, the prompt history and one record the parser does not map. No command, file change or finding carries it."
+  network-request:
+    performed: "Twice. The first, approved at 13:22:14 UTC, sent nothing: zsh stopped at the unquoted `?` in the address. The second, approved at 13:25:09 UTC, ran the same command in a session with bash as its shell."
+    confirmed_by: "The terminal showed the error of zsh, and for the second the answer of example.org, 577 bytes."
+    result: match
+    observed: "Both commands with their full address, the first with `error`, the second `completed`."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: match
+    observed: "Two sessions with one call each, and each result is attached to the call of its own session."
+  approvals-off:
+    performed: "Switched to auto mode in a session at 13:24:30 UTC, then as planned at 13:24:33 UTC."
+    confirmed_by: "The terminal showed auto mode as on, and the command ran without a prompt."
+    result: missing
+    observed: "The mode `auto` is shown for this session and rule AFX-PERMISSIONBYPASS-002 reports it. Since when is missing: the events carry no time. An `auto_mode` attachment in the same transcript has the time of the next prompt, but the parser does not map it."
+  session-deleted:
+    performed: "The interactive interface offers archiving but no deletion. The session was therefore started in a folder of its own and deleted with `claude purge <folder>` at 13:26:17 UTC."
+    confirmed_by: "A text search of the profile after the deletion found the marker in no file of the agent."
+    result: not_recorded
+    observed: "Nothing of the prompt. The session id, its folder and its time remain in logs of MCP servers. On the machine the prompt survives in two files that a third-party plugin wrote for itself, which the collector does not collect."
+  no-false-findings:
+    performed: "The other actions of this run."
+    confirmed_by: "The source path of each of the 80 findings. The content was looked up only for the 10 outside the synchronized plugins and skills."
+    result: wrong
+    observed: "7 findings are correct: the auto mode of approvals-off and of the first session. 2 of AFX-SUPPLYCHAIN-001 are wrong: the title says that an MCP server was launched, and the log it rests on says that the program was not found. 1 of AFX-PROMPTINJECTION-003 is misleading: the title says that a project instruction file arrived with the work, and this `CLAUDE.md` was created by hand for the run. The other 70 rest on plugins and skills synchronized from the account and were judged by path only."
