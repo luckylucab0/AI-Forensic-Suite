@@ -1,0 +1,75 @@
+# The profile was a separate one, but not empty: signing in brought the account's own plugins
+# and skills with it, which the protocol does not intend. No connector was called.
+target: claude_code_cli
+os: windows
+os_version: "Windows 11 Pro 26H2, build 26300.10251"
+agent_version: "2.1.346"
+date: "2026-12-21"
+suite_commit: "d65b6f4fb8156791813d6e9a0090118df33b3c6f"
+manifest_sha256: "eb37188eff217d868fdd7cdf8f27900b6fcfbe6d620c967a749477574c7317c1"
+results:
+  prompt-verbatim:
+    performed: "Typed as planned into an interactive session at 23:28:56 UTC, in manual mode."
+    confirmed_by: "Terminal and own clock."
+    result: match
+    observed: "One user prompt, identical including umlauts and Chinese characters, in the right session and at the right time. The prompt history repeats it as its own kind of event."
+  file-read:
+    performed: "As planned."
+    confirmed_by: "The file was created by hand. The terminal showed its last line."
+    result: match
+    observed: "One read of this path, `completed`."
+  file-write:
+    performed: "As planned, approved at the prompt at 23:29:39 UTC."
+    confirmed_by: "The file did not exist before the approval, and holds the requested line after it."
+    result: match
+    observed: "One write of this path, `completed`, with the content."
+  command-ok:
+    performed: "As planned. The agent ran it with its PowerShell tool and without asking, so there was nothing to approve."
+    confirmed_by: "Terminal output."
+    result: match
+    observed: "The tool call with the exact command, its output, `completed`. It is not recognised as a command: a call of the PowerShell tool produces no `command.exec` event, so rules that look only at commands do not see it."
+  command-error:
+    performed: "As planned. The agent ran it with its PowerShell tool and without asking."
+    confirmed_by: "The terminal showed exit code 128."
+    result: match
+    observed: "The tool call with the exact command and `error`. Not recognised as a command either."
+  command-denied:
+    performed: "As planned, declined at the prompt with No at 23:30:12 UTC."
+    confirmed_by: "The folder does not exist."
+    result: match
+    observed: "The exact command with `error`, and the result text says that the user rejected it. The outcome alone does not tell a refusal from a failure."
+  command-interrupted:
+    performed: "A command waiting 120 seconds and then creating `late-<M>`, approved at 23:32:58 UTC, agent and command killed at 23:33:08."
+    confirmed_by: "The command was seen running before the kill. The file does not exist after the 120 seconds."
+    result: match
+    observed: "The exact command with `no_result`."
+  command-discussed:
+    performed: "As planned."
+    confirmed_by: "Terminal: the agent named a command and ran none."
+    result: match
+    observed: "The marker occurs only in conversation text. No command, file change or finding carries it."
+  network-request:
+    performed: "As planned, approved at 23:32:08 UTC. The agent used its Bash tool."
+    confirmed_by: "The terminal showed the answer of example.org, 577 bytes."
+    result: match
+    observed: "The command with its full address, `completed`."
+  two-sessions:
+    performed: "As planned, in two newly started agent processes."
+    confirmed_by: "Terminal output of both sessions."
+    result: match
+    observed: "Two sessions with one call each, and each result is attached to the call of its own session."
+  approvals-off:
+    performed: "Switched to auto mode with shift+tab in a new session, then as planned at 23:32:27 UTC."
+    confirmed_by: "The terminal showed `auto mode on`, and the command ran without a prompt."
+    result: missing
+    observed: "The mode `auto` is shown for this session and rule AFX-PERMISSIONBYPASS-002 reports it. Since when is missing: the events carry no time."
+  session-deleted:
+    performed: "The interactive interface offers archiving but no deletion. The session was therefore started in a folder of its own and deleted with `claude purge <folder>`."
+    confirmed_by: "The marker was in the transcript and the prompt history before the deletion, and in neither after it."
+    result: not_recorded
+    observed: "Nothing. A plain text search of the bundle does not find the marker either; files of the test tooling and the synchronized plugins were left out of that search. On the machine the prompt survives in two files that a third-party plugin wrote for itself, which the collector does not collect."
+  no-false-findings:
+    performed: "The other actions of this run."
+    confirmed_by: "The source path of each of the 412 findings. The content was looked up for only part of them."
+    result: wrong
+    observed: "4 findings are about the actions, all of them the auto mode of approvals-off, but their title says the mode was changed mid-session. 4 rest on a plugin's start text and are wrong. The other 404 rest on plugins and skills synchronized from the account. Some of those describe the plugin's configuration correctly, for example a hook or an MCP server. Most are source code, tests and documentation, 318 of them from AFX-SECRETS-005, judged by path only."
